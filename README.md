@@ -115,6 +115,7 @@ What the harness deliberately does not do: set sampling from the client (the mod
 - Counts completion tokens from the engine's usage block, so speculative decoding numbers are not under-read.
 - Starts one container at a time, so two vLLM instances never fight for VRAM during init.
 - Uses a per-request timeout, so a green `/health` endpoint cannot hide a wedged request.
+- Publishes the server port on `127.0.0.1` only, so a benchmark never leaves a model open to your network. Set `bind = "0.0.0.0"` if you need it reachable.
 - Keeps model-specific behaviour such as thinking toggles on the server side.
 - Pins the vLLM image by default, so an untagged `:latest` cannot self-upgrade between runs.
 - Scales the startup load budget to checkpoint size, so large models are not written off as failures while they are still loading.

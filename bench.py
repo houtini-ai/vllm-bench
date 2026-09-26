@@ -391,6 +391,8 @@ def build_docker_cmd(preset: dict[str, Any], defaults: dict[str, Any]) -> tuple[
     image = preset.get("image", defaults.get("image"))
     gpus = str(preset.get("gpus", defaults.get("gpus", "0")))
     port = int(preset.get("port", defaults.get("port", 8001)))
+    # Loopback by default: a benchmark server has no business listening on the network.
+    bind = str(preset.get("bind", defaults.get("bind", "127.0.0.1")))
     models_dir = str(preset.get("models_dir", defaults.get("models_dir", "")))
     hf_cache_volume = preset.get("hf_cache_volume", defaults.get("hf_cache_volume"))
     gpu_mem = preset.get("gpu_memory_utilization", defaults.get("gpu_memory_utilization"))
@@ -426,7 +428,7 @@ def build_docker_cmd(preset: dict[str, Any], defaults: dict[str, Any]) -> tuple[
     ]
     for key, value in env.items():
         cmd += ["-e", f"{key}={value}"]
-    cmd += ["-p", f"{port}:8000"]
+    cmd += ["-p", f"{bind}:{port}:8000"]
     if models_dir:
         # read-only: a benchmark has no business writing to your model store
         cmd += ["-v", f"{models_dir}:/models:ro"]

@@ -6,6 +6,7 @@
 image = "vllm/vllm-openai:v0.26.0"   # pin it; :latest can change between runs
 gpus = "0"                          # CUDA device ids, e.g. "0" or "0,1"
 port = 8001                         # host port for the bench container
+bind = "127.0.0.1"                  # loopback only; "0.0.0.0" exposes it to your network
 models_dir = "/path/to/models"      # host folder mounted at /models (leave "" for HF repo ids only)
 hf_cache_volume = "vllm_hf-cache"   # docker volume for the Hugging Face cache
 gpu_memory_utilization = 0.92

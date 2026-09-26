@@ -103,6 +103,12 @@ class BenchTests(unittest.TestCase):
         both = s.summary("decode-1", {0, 1})
         self.assertEqual(both["power_w_median"], 306.0)     # two-card presets sum their cards
 
+    def test_port_binds_to_loopback_by_default(self):
+        cmd = bench.build_docker_cmd({"name": "a", "model": "org/m"}, {"image": "img", "port": 8001})[0]
+        self.assertIn("127.0.0.1:8001:8000", cmd)
+        cmd = bench.build_docker_cmd({"name": "a", "model": "org/m", "bind": "0.0.0.0"}, {"image": "img", "port": 8001})[0]
+        self.assertIn("0.0.0.0:8001:8000", cmd)
+
     def test_usage_counted_not_chunks(self):
         m = bench.measure_stream(self.port, "fake", "hello", 30, 90)
         self.assertEqual(m["out_tokens"], 90)                 # from usage
