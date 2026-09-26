@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="798" viewBox="0 0 800 798" role="img" aria-label="One request versus 4 at once" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>One request versus 4 at once</title>
+<defs>
+<linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#84cc16"/></linearGradient>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0f0f14" stroke-width="2.4" stroke-opacity="0.75"/></pattern>
+</defs>
+<rect width="800" height="798" fill="#0f0f14"/>
+<text x="24.0" y="36.0" font-size="20" fill="#f4f4f5" text-anchor="start" font-weight="bold" class="title">One request versus 4 at once</text>
+<text x="24.0" y="60.0" font-size="13" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="subtitle">Output tok/s: one stream, and the total across 4 simultaneous short requests</text>
+<rect x="24.0" y="77.0" width="14" height="10" fill="#d4d4d8"/>
+<text x="44.0" y="86.0" font-size="12" fill="#a1a1aa" text-anchor="start" font-weight="normal">1 request (upper bar)</text>
+<rect x="200.4" y="77.0" width="14" height="10" fill="url(#g)"/>
+<text x="220.4" y="86.0" font-size="12" fill="#a1a1aa" text-anchor="start" font-weight="normal">4 at once, total (lower bar)</text>
+<line class="axis-zero" x1="248.0" y1="98.0" x2="248.0" y2="734.0" stroke="#52525b" stroke-width="1.2"/>
+<text x="248.0" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick-zero">0</text>
+<line x1="334.8" y1="98.0" x2="334.8" y2="734.0" stroke="#26262e"/>
+<text x="334.8" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">250</text>
+<line x1="421.6" y1="98.0" x2="421.6" y2="734.0" stroke="#26262e"/>
+<text x="421.6" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">500</text>
+<line x1="508.4" y1="98.0" x2="508.4" y2="734.0" stroke="#26262e"/>
+<text x="508.4" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">750</text>
+<line x1="595.2" y1="98.0" x2="595.2" y2="734.0" stroke="#26262e"/>
+<text x="595.2" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">1,000</text>
+<line x1="682.0" y1="98.0" x2="682.0" y2="734.0" stroke="#26262e"/>
+<text x="682.0" y="750.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">1,250</text>
+<text x="682.0" y="768.0" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal">output tok/s</text>
+<text x="236.0" y="123.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">LFM2.5-1.2B</text>
+<rect x="248.0" y="108.0" width="107.5" height="10" fill="#d4d4d8"/>
+<text x="361.5" y="117.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">309.5</text>
+<rect x="248.0" y="119.0" width="349.5" height="10" fill="url(#g)"/>
+<text x="603.5" y="128.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">1,006.6</text>
+<text x="236.0" y="153.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Gemma 4 26B-A4B</text>
+<rect x="248.0" y="138.0" width="53.6" height="10" fill="#d4d4d8"/>
+<text x="307.6" y="147.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">154.4</text>
+<rect x="248.0" y="149.0" width="152.7" height="10" fill="url(#g)"/>
+<text x="406.7" y="158.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">439.9</text>
+<text x="236.0" y="183.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">LFM2.5-8B-A1B</text>
+<rect x="248.0" y="168.0" width="70.8" height="10" fill="#d4d4d8"/>
+<text x="324.8" y="177.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">203.9</text>
+<rect x="248.0" y="179.0" width="152.4" height="10" fill="url(#g)"/>
+<text x="406.4" y="188.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">439.0</text>
+<text x="236.0" y="213.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">gpt-oss-120b  (2 GPUs)</text>
+<rect x="248.0" y="198.0" width="52.5" height="10" fill="#d4d4d8"/>
+<text x="306.5" y="207.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">151.2</text>
+<rect x="248.0" y="209.0" width="121.9" height="10" fill="url(#g)"/>
+<text x="375.9" y="218.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">351.1</text>
+<text x="236.0" y="243.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Nemotron-3.5-Lightning-30B</text>
+<rect x="248.0" y="228.0" width="55.9" height="10" fill="#d4d4d8"/>
+<text x="309.9" y="237.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">161.1</text>
+<rect x="248.0" y="239.0" width="103.1" height="10" fill="url(#g)"/>
+<text x="357.1" y="248.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">296.9</text>
+<text x="236.0" y="273.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Devstral-Small-2-24B</text>
+<rect x="248.0" y="258.0" width="21.1" height="10" fill="#d4d4d8"/>
+<text x="275.1" y="267.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">60.8</text>
+<rect x="248.0" y="269.0" width="82.6" height="10" fill="url(#g)"/>
+<text x="336.6" y="278.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">237.9</text>
+<text x="236.0" y="303.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.6-27B + MTP</text>
+<rect x="248.0" y="288.0" width="22.3" height="10" fill="#d4d4d8"/>
+<text x="276.3" y="297.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">64.2</text>
+<rect x="248.0" y="299.0" width="68.3" height="10" fill="url(#g)"/>
+<text x="322.3" y="308.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">196.8</text>
+<text x="236.0" y="333.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.6-27B AutoRound</text>
+<rect x="248.0" y="318.0" width="17.8" height="10" fill="#d4d4d8"/>
+<text x="271.8" y="327.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">51.3</text>
+<rect x="248.0" y="329.0" width="61.8" height="10" fill="url(#g)"/>
+<text x="315.8" y="338.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">177.9</text>
+<text x="236.0" y="363.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Ternary-Bonsai-27B</text>
+<rect x="248.0" y="348.0" width="17.7" height="10" fill="#d4d4d8"/>
+<text x="271.7" y="357.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">51.0</text>
+<rect x="248.0" y="359.0" width="61.5" height="10" fill="url(#g)"/>
+<text x="315.5" y="368.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">177.1</text>
+<text x="236.0" y="393.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Nemotron-3-Super-120B  (2 GPUs)</text>
+<rect x="248.0" y="378.0" width="22.0" height="10" fill="#d4d4d8"/>
+<text x="276.0" y="387.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">63.4</text>
+<rect x="248.0" y="389.0" width="61.4" height="10" fill="url(#g)"/>
+<text x="315.4" y="398.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">176.8</text>
+<text x="236.0" y="423.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.6-27B</text>
+<rect x="248.0" y="408.0" width="16.5" height="10" fill="#d4d4d8"/>
+<text x="270.5" y="417.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">47.4</text>
+<rect x="248.0" y="419.0" width="58.2" height="10" fill="url(#g)"/>
+<text x="312.2" y="428.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">167.5</text>
+<text x="236.0" y="453.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.8-27B (split, TP2)  (2 GPUs)</text>
+<rect x="248.0" y="438.0" width="17.5" height="10" fill="#d4d4d8"/>
+<text x="271.5" y="447.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">50.3</text>
+<rect x="248.0" y="449.0" width="56.7" height="10" fill="url(#g)"/>
+<text x="310.7" y="458.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">163.4</text>
+<text x="236.0" y="483.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Gemma 4 31B</text>
+<rect x="248.0" y="468.0" width="14.6" height="10" fill="#d4d4d8"/>
+<text x="268.6" y="477.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">42.1</text>
+<rect x="248.0" y="479.0" width="55.5" height="10" fill="url(#g)"/>
+<text x="309.5" y="488.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">159.9</text>
+<text x="236.0" y="513.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.6-27B NVFP4</text>
+<rect x="248.0" y="498.0" width="15.0" height="10" fill="#d4d4d8"/>
+<text x="269.0" y="507.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">43.1</text>
+<rect x="248.0" y="509.0" width="53.0" height="10" fill="url(#g)"/>
+<text x="307.0" y="518.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">152.6</text>
+<text x="236.0" y="543.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.8-27B</text>
+<rect x="248.0" y="528.0" width="12.4" height="10" fill="#d4d4d8"/>
+<text x="266.4" y="537.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">35.8</text>
+<rect x="248.0" y="539.0" width="44.5" height="10" fill="url(#g)"/>
+<text x="298.5" y="548.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">128.1</text>
+<text x="236.0" y="573.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.8-27B (pipelined, PP2)  (2 GPUs)</text>
+<rect x="248.0" y="558.0" width="11.6" height="10" fill="#d4d4d8"/>
+<text x="265.6" y="567.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">33.5</text>
+<rect x="248.0" y="569.0" width="41.6" height="10" fill="url(#g)"/>
+<text x="295.6" y="578.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">119.9</text>
+<text x="236.0" y="603.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Llama-4-Scout  (2 GPUs)</text>
+<rect x="248.0" y="588.0" width="17.9" height="10" fill="#d4d4d8"/>
+<text x="271.9" y="597.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">51.5</text>
+<rect x="248.0" y="599.0" width="39.3" height="10" fill="url(#g)"/>
+<text x="293.3" y="608.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">113.2</text>
+<text x="236.0" y="633.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Llama-3.3-70B</text>
+<rect x="248.0" y="618.0" width="8.1" height="10" fill="#d4d4d8"/>
+<text x="262.1" y="627.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">23.2</text>
+<rect x="248.0" y="629.0" width="31.6" height="10" fill="url(#g)"/>
+<text x="285.6" y="638.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">91.1</text>
+<text x="236.0" y="663.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.8-27B block-FP8</text>
+<rect x="248.0" y="648.0" width="5.8" height="10" fill="#d4d4d8"/>
+<text x="259.8" y="657.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">16.6</text>
+<rect x="248.0" y="659.0" width="26.8" height="10" fill="url(#g)"/>
+<text x="280.8" y="668.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">77.1</text>
+<text x="236.0" y="693.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Qwen3.6-27B block-FP8</text>
+<rect x="248.0" y="678.0" width="5.8" height="10" fill="#d4d4d8"/>
+<text x="259.8" y="687.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">16.6</text>
+<rect x="248.0" y="689.0" width="26.8" height="10" fill="url(#g)"/>
+<text x="280.8" y="698.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">77.1</text>
+<text x="236.0" y="723.0" font-size="12" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">Llama-3.3-70B FP8  (2 GPUs)</text>
+<rect x="248.0" y="708.0" width="6.4" height="10" fill="#d4d4d8"/>
+<text x="260.4" y="717.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="value">18.4</text>
+<rect x="248.0" y="719.0" width="23.1" height="10" fill="url(#g)"/>
+<text x="277.1" y="728.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">66.6</text>
+<text x="24.0" y="782.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="source">Source: vllm-bench, two RTX 4090D 48GB at 330 W, vLLM 0.26.0, 26 Sep 2026, median of three runs</text>
+</svg>

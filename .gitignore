@@ -1,4 +1,5 @@
-results/
+results/*
+!results/example-sweep-2026-09.csv
 presets.toml
 __pycache__/
 *.pyc

@@ -1,0 +1,23 @@
+preset,model,gpus,image,date,runs,decode_ctx0,decode_ctx4k,decode_ctx16k,prefill_16k,ttft_16k_s,conc4_agg,power_w_median,vram_peak_gb,spread_pct,unstable,error,quant,extraction,coding,tool_eval
+LFM2.5-1.2B,LFM2.5-1.2B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,309.5,309.1,299.6,28873.0,0.519,1006.6,227.0,15.1,0.2,,,BF16,5/8,6/12,103/147
+LFM2.5-8B-A1B,LFM2.5-8B-A1B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,203.9,202.6,199.6,22356.0,0.691,439.0,210.0,45.1,0.2,,,BF16,7/8,7/12,132/147
+Nemotron-3.5-Lightning-30B,Nemotron-3.5-Lightning-30B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,161.1,160.5,160.1,9539.0,1.619,296.9,196.0,45.0,1.6,,,FP8 (W8A8),7/8,12/12,123/147
+Gemma 4 26B-A4B,Gemma 4 26B-A4B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,154.4,145.6,129.9,11688.0,1.321,439.9,210.0,45.0,0.1,,,QAT AWQ INT4,8/8,12/12,135/147
+gpt-oss-120b,gpt-oss-120b,"0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,151.2,146.9,138.4,5498.0,2.818,351.1,328.0,45.8,0.0,,,MXFP4,6/8,12/12,138/147
+Qwen3.6-27B + MTP,Qwen3.6-27B + MTP,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,64.2,60.9,61.9,2178.0,7.078,196.8,225.0,46.7,5.0,yes,,AWQ INT4 + MTP,8/8,9/12,120/147
+Nemotron-3-Super-120B,Nemotron-3-Super-120B,"0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,63.4,63.4,63.3,2934.0,5.263,176.8,414.0,46.2,0.6,,,AWQ-4bit,6/8,12/12,n/a
+Devstral-Small-2-24B,Devstral-Small-2-24B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,60.8,59.4,56.2,2592.0,5.744,237.9,285.0,45.1,0.0,,,AWQ,,12/12,n/a
+Llama-4-Scout,Llama-4-Scout,"0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,51.5,51.3,50.3,2215.0,6.712,113.2,386.0,45.9,0.2,,,INT4,7/8,12/12,n/a
+Qwen3.6-27B AutoRound,Qwen3.6-27B AutoRound,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,51.3,50.8,49.6,2277.0,6.769,177.9,274.0,45.2,0.0,,,AutoRound INT4,8/8,12/12,114/147
+Ternary-Bonsai-27B,Ternary-Bonsai-27B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,51.0,50.5,49.4,2282.0,6.755,177.1,271.0,44.8,0.0,,,AWQ,6/8,12/12,n/a
+"Qwen3.8-27B (split, TP2)","Qwen3.8-27B (split, TP2)","0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,50.3,51.3,48.7,1704.0,9.046,163.4,416.0,46.3,15.3,yes,,AWQ INT4,8/8,12/12,131/147
+Qwen3.6-27B,Qwen3.6-27B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,47.4,47.0,46.0,2270.0,6.791,167.5,274.0,44.8,0.0,,,AWQ INT4,8/8,12/12,120/147
+Qwen3.6-27B NVFP4,Qwen3.6-27B NVFP4,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,43.1,42.8,41.9,2546.0,6.055,152.6,264.0,45.2,0.2,,,NVFP4,6/8,12/12,127/147
+Gemma 4 31B,Gemma 4 31B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,42.1,40.0,36.5,1549.0,9.967,159.9,267.0,45.2,0.0,,,QAT W4A16,8/8,12/12,147/147
+Qwen3.8-27B,Qwen3.8-27B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,35.8,35.6,35.0,2300.0,6.701,128.1,283.0,44.8,0.0,,,AWQ INT4,7/8,12/12,128/147
+"Qwen3.8-27B (pipelined, PP2)","Qwen3.8-27B (pipelined, PP2)","0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,33.5,33.3,32.7,2912.0,5.293,119.9,335.0,45.8,0.0,,,AWQ INT4,7/8,12/12,128/147
+Llama-3.3-70B,Llama-3.3-70B,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,23.2,22.8,21.8,836.0,17.815,91.1,304.0,44.9,0.0,,,AWQ INT4,6/8,5/12,n/a
+Llama-3.3-70B FP8,Llama-3.3-70B FP8,"0,1",vllm/vllm-openai:v0.26.0,2026-09-26,3,18.4,18.3,17.9,949.0,15.685,66.6,453.0,46.3,4.9,yes,,FP8,7/8,0/12,n/a
+Qwen3.8-27B block-FP8,Qwen3.8-27B block-FP8,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,16.6,16.5,16.4,3483.0,4.425,77.1,219.0,45.1,0.0,,,block-FP8,8/8,12/12,133/147
+Qwen3.6-27B block-FP8,Qwen3.6-27B block-FP8,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,16.6,16.5,16.4,3487.0,4.42,77.1,218.0,45.1,0.0,,,block-FP8,8/8,12/12,126/147
+GLM-4.7-Flash,GLM-4.7-Flash,1,vllm/vllm-openai:v0.26.0,2026-09-26,3,,,,,,,,44.9,,,RuntimeError: no tokens generated,GPTQ-4bit,,,

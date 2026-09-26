@@ -1,0 +1,682 @@
+{
+ "title": "vllm-bench September 2026 sweep",
+ "hardware": "Two modded RTX 4090D 48GB (Ada, 96GB total), 330 W per card",
+ "engine": "vLLM 0.26.0",
+ "date": "2026-09-26",
+ "runs": 3,
+ "concurrency": 4,
+ "contexts": {
+  "short": "short prompt",
+  "mid": "4k",
+  "long": "16k"
+ },
+ "models": [
+  {
+   "label": "LFM2.5-1.2B",
+   "quant": "BF16",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 309.5,
+    "mid": 309.1,
+    "long": 299.6
+   },
+   "conc": 1006.6,
+   "ttft16k": 0.519,
+   "prefill16k": 28873.0,
+   "watts": 227.0,
+   "vram": 15.1,
+   "spread": 0.2,
+   "extraction": [
+    5,
+    8
+   ],
+   "coding": [
+    6,
+    12
+   ],
+   "tool": [
+    103,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "LFM2.5-8B-A1B",
+   "quant": "BF16",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 203.9,
+    "mid": 202.6,
+    "long": 199.6
+   },
+   "conc": 439.0,
+   "ttft16k": 0.691,
+   "prefill16k": 22356.0,
+   "watts": 210.0,
+   "vram": 45.1,
+   "spread": 0.2,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    7,
+    12
+   ],
+   "tool": [
+    132,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Nemotron-3.5-Lightning-30B",
+   "quant": "FP8 (W8A8)",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 161.1,
+    "mid": 160.5,
+    "long": 160.1
+   },
+   "conc": 296.9,
+   "ttft16k": 1.619,
+   "prefill16k": 9539.0,
+   "watts": 196.0,
+   "vram": 45.0,
+   "spread": 1.6,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    123,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Gemma 4 26B-A4B",
+   "quant": "QAT AWQ INT4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 154.4,
+    "mid": 145.6,
+    "long": 129.9
+   },
+   "conc": 439.9,
+   "ttft16k": 1.321,
+   "prefill16k": 11688.0,
+   "watts": 210.0,
+   "vram": 45.0,
+   "spread": 0.1,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    135,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "gpt-oss-120b",
+   "quant": "MXFP4",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 151.2,
+    "mid": 146.9,
+    "long": 138.4
+   },
+   "conc": 351.1,
+   "ttft16k": 2.818,
+   "prefill16k": 5498.0,
+   "watts": 328.0,
+   "vram": 45.8,
+   "spread": 0.0,
+   "extraction": [
+    6,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    138,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Qwen3.6-27B + MTP",
+   "quant": "AWQ INT4 + MTP",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 64.2,
+    "mid": 60.9,
+    "long": 61.9
+   },
+   "conc": 196.8,
+   "ttft16k": 7.078,
+   "prefill16k": 2178.0,
+   "watts": 225.0,
+   "vram": 46.7,
+   "spread": 5.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    9,
+    12
+   ],
+   "tool": [
+    120,
+    147
+   ],
+   "toolNote": null,
+   "runsShort": [
+    65.2,
+    62.0,
+    64.2
+   ]
+  },
+  {
+   "label": "Nemotron-3-Super-120B",
+   "quant": "AWQ-4bit",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 63.4,
+    "mid": 63.4,
+    "long": 63.3
+   },
+   "conc": 176.8,
+   "ttft16k": 5.263,
+   "prefill16k": 2934.0,
+   "watts": 414.0,
+   "vram": 46.2,
+   "spread": 0.6,
+   "extraction": [
+    6,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Devstral-Small-2-24B",
+   "quant": "AWQ",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 60.8,
+    "mid": 59.4,
+    "long": 56.2
+   },
+   "conc": 237.9,
+   "ttft16k": 5.744,
+   "prefill16k": 2592.0,
+   "watts": 285.0,
+   "vram": 45.1,
+   "spread": 0.0,
+   "extraction": null,
+   "coding": [
+    12,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Llama-4-Scout",
+   "quant": "INT4",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 51.5,
+    "mid": 51.3,
+    "long": 50.3
+   },
+   "conc": 113.2,
+   "ttft16k": 6.712,
+   "prefill16k": 2215.0,
+   "watts": 386.0,
+   "vram": 45.9,
+   "spread": 0.2,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Qwen3.6-27B AutoRound",
+   "quant": "AutoRound INT4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 51.3,
+    "mid": 50.8,
+    "long": 49.6
+   },
+   "conc": 177.9,
+   "ttft16k": 6.769,
+   "prefill16k": 2277.0,
+   "watts": 274.0,
+   "vram": 45.2,
+   "spread": 0.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    114,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Ternary-Bonsai-27B",
+   "quant": "AWQ",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 51.0,
+    "mid": 50.5,
+    "long": 49.4
+   },
+   "conc": 177.1,
+   "ttft16k": 6.755,
+   "prefill16k": 2282.0,
+   "watts": 271.0,
+   "vram": 44.8,
+   "spread": 0.0,
+   "extraction": [
+    6,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Qwen3.8-27B (split, TP2)",
+   "quant": "AWQ INT4",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 50.3,
+    "mid": 51.3,
+    "long": 48.7
+   },
+   "conc": 163.4,
+   "ttft16k": 9.046,
+   "prefill16k": 1704.0,
+   "watts": 416.0,
+   "vram": 46.3,
+   "spread": 15.3,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    131,
+    147
+   ],
+   "toolNote": null,
+   "runsShort": [
+    45.0,
+    52.7,
+    50.3
+   ]
+  },
+  {
+   "label": "Qwen3.6-27B",
+   "quant": "AWQ INT4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 47.4,
+    "mid": 47.0,
+    "long": 46.0
+   },
+   "conc": 167.5,
+   "ttft16k": 6.791,
+   "prefill16k": 2270.0,
+   "watts": 274.0,
+   "vram": 44.8,
+   "spread": 0.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    120,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Qwen3.6-27B NVFP4",
+   "quant": "NVFP4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 43.1,
+    "mid": 42.8,
+    "long": 41.9
+   },
+   "conc": 152.6,
+   "ttft16k": 6.055,
+   "prefill16k": 2546.0,
+   "watts": 264.0,
+   "vram": 45.2,
+   "spread": 0.2,
+   "extraction": [
+    6,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    127,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Gemma 4 31B",
+   "quant": "QAT W4A16",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 42.1,
+    "mid": 40.0,
+    "long": 36.5
+   },
+   "conc": 159.9,
+   "ttft16k": 9.967,
+   "prefill16k": 1549.0,
+   "watts": 267.0,
+   "vram": 45.2,
+   "spread": 0.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    147,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Qwen3.8-27B",
+   "quant": "AWQ INT4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 35.8,
+    "mid": 35.6,
+    "long": 35.0
+   },
+   "conc": 128.1,
+   "ttft16k": 6.701,
+   "prefill16k": 2300.0,
+   "watts": 283.0,
+   "vram": 44.8,
+   "spread": 0.0,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    128,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Qwen3.8-27B (pipelined, PP2)",
+   "quant": "AWQ INT4",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 33.5,
+    "mid": 33.3,
+    "long": 32.7
+   },
+   "conc": 119.9,
+   "ttft16k": 5.293,
+   "prefill16k": 2912.0,
+   "watts": 335.0,
+   "vram": 45.8,
+   "spread": 0.0,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    128,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Llama-3.3-70B",
+   "quant": "AWQ INT4",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 23.2,
+    "mid": 22.8,
+    "long": 21.8
+   },
+   "conc": 91.1,
+   "ttft16k": 17.815,
+   "prefill16k": 836.0,
+   "watts": 304.0,
+   "vram": 44.9,
+   "spread": 0.0,
+   "extraction": [
+    6,
+    8
+   ],
+   "coding": [
+    5,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Llama-3.3-70B FP8",
+   "quant": "FP8",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 18.4,
+    "mid": 18.3,
+    "long": 17.9
+   },
+   "conc": 66.6,
+   "ttft16k": 15.685,
+   "prefill16k": 949.0,
+   "watts": 453.0,
+   "vram": 46.3,
+   "spread": 4.9,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    0,
+    12
+   ],
+   "tool": null,
+   "toolNote": "n/a"
+  },
+  {
+   "label": "Qwen3.8-27B block-FP8",
+   "quant": "block-FP8",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 16.6,
+    "mid": 16.5,
+    "long": 16.4
+   },
+   "conc": 77.1,
+   "ttft16k": 4.425,
+   "prefill16k": 3483.0,
+   "watts": 219.0,
+   "vram": 45.1,
+   "spread": 0.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    133,
+    147
+   ],
+   "toolNote": null
+  },
+  {
+   "label": "Qwen3.6-27B block-FP8",
+   "quant": "block-FP8",
+   "gpus": "1",
+   "cards": 1,
+   "decode": {
+    "short": 16.6,
+    "mid": 16.5,
+    "long": 16.4
+   },
+   "conc": 77.1,
+   "ttft16k": 4.42,
+   "prefill16k": 3487.0,
+   "watts": 218.0,
+   "vram": 45.1,
+   "spread": 0.0,
+   "extraction": [
+    8,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "tool": [
+    126,
+    147
+   ],
+   "toolNote": null
+  }
+ ],
+ "failed": [
+  {
+   "label": "GLM-4.7-Flash",
+   "error": "RuntimeError: no tokens generated"
+  }
+ ],
+ "ladder": {
+  "model": "Qwen3.6-27B",
+  "steps": [
+   {
+    "step": "Official block-FP8",
+    "label": "Qwen3.6-27B block-FP8"
+   },
+   {
+    "step": "NVFP4",
+    "label": "Qwen3.6-27B NVFP4"
+   },
+   {
+    "step": "AWQ INT4 (as we serve it)",
+    "label": "Qwen3.6-27B"
+   },
+   {
+    "step": "AutoRound INT4",
+    "label": "Qwen3.6-27B AutoRound"
+   },
+   {
+    "step": "AWQ INT4 + MTP",
+    "label": "Qwen3.6-27B + MTP"
+   }
+  ]
+ },
+ "layout": {
+  "model": "Qwen3.8-27B AWQ",
+  "steps": [
+   {
+    "step": "One card",
+    "label": "Qwen3.8-27B"
+   },
+   {
+    "step": "Two cards, tensor parallel (TP2)",
+    "label": "Qwen3.8-27B (split, TP2)"
+   },
+   {
+    "step": "Two cards, pipeline parallel (PP2)",
+    "label": "Qwen3.8-27B (pipelined, PP2)"
+   }
+  ]
+ }
+}

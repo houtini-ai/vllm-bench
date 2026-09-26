@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="512" height="512" role="img" aria-label="vllm-bench">
+  <defs>
+    <linearGradient id="v-arc" x1="32" y1="168" x2="112" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#84cc16"/>
+    </linearGradient>
+    <linearGradient id="v-node" x1="112" y1="124" x2="168" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#059669"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="#0f0f14"/>
+  <path d="M34 34 C 42 70, 74 92, 108 95" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+  <path d="M34 166 C 42 128, 74 101, 108 97" fill="none" stroke="url(#v-arc)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="140" cy="96" r="32" fill="url(#v-node)"/>
+  <path d="M121 108 A 22 22 0 1 1 159 108" fill="none" stroke="#0f0f14" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11.3"/>
+  <path d="M140 100 L 153 81" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="140" cy="100" r="6" fill="#ffffff"/>
+</svg>

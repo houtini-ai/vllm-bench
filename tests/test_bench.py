@@ -87,6 +87,22 @@ class BenchTests(unittest.TestCase):
         reps = p.count("write-ahead log")
         self.assertEqual(reps, (4096 - 400 - 128) // 20)
 
+    def test_cold_prompts_never_share_a_prefix(self):
+        base = bench.build_prompt(4096, 20, 131072, 400)
+        a, b = bench.cold(base, "m run 1 ctx 4096"), bench.cold(base, "m run 2 ctx 4096")
+        self.assertNotEqual(a[:40], b[:40])   # differ at the very start, so no cached prefix
+        self.assertTrue(a.endswith(base) and b.endswith(base))
+
+    def test_power_counts_only_the_presets_gpus(self):
+        s = bench.GpuSampler()
+        s.rows = [(1.0, 0, 1000.0, 20.0, 210.0, "decode-1"), (1.0, 1, 40000.0, 280.0, 2190.0, "decode-1"),
+                  (2.0, 0, 1000.0, 22.0, 210.0, "decode-1"), (2.0, 1, 41000.0, 290.0, 2190.0, "decode-1")]
+        one = s.summary("decode-1", {1})
+        self.assertEqual(one["power_w_median"], 285.0)      # the idle card's ~20 W is not counted
+        self.assertEqual(one["vram_peak_gb"], round(41000 / 1024, 1))
+        both = s.summary("decode-1", {0, 1})
+        self.assertEqual(both["power_w_median"], 306.0)     # two-card presets sum their cards
+
     def test_usage_counted_not_chunks(self):
         m = bench.measure_stream(self.port, "fake", "hello", 30, 90)
         self.assertEqual(m["out_tokens"], 90)                 # from usage

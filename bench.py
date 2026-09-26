@@ -175,6 +175,13 @@ def build_prompt(approx: int, ftok: int, model_max: int | None, out_tokens: int)
     return (FILLER * reps) + chr(10) + chr(10) + "Summarise the mechanism above in detail."
 
 
+def cold(prompt: str, tag: str) -> str:
+    # With --enable-prefix-caching, a repeated prompt is served from cache and its TTFT
+    # is a cache hit, not a prefill.  A unique marker at the very START of the prompt
+    # makes every run a genuine cache miss, so TTFT and prefill tok/s stay cold.
+    return f"[{tag} {time.time_ns()}]\n" + prompt
+
+
 def measure_stream(port: int, served: str, prompt: str, timeout: float, n_out: int) -> dict[str, Any]:
     # Deliberately no sampling parameters.  The model's generation_config
     # applies and thinking toggles belong in server args, not here.
@@ -339,12 +346,14 @@ class GpuSampler(threading.Thread):
                     pass
             time.sleep(0.5)
 
-    def summary(self, mark: str | None) -> dict[str, float | None]:
+    def summary(self, mark: str | None, gpus: set[int] | None = None) -> dict[str, float | None]:
+        # Only the preset's own GPUs count: an idle card still draws ~15-30 W and
+        # would inflate a one-card model's power figure.
         if not self.rows:
             return {"power_w_median": None, "vram_peak_gb": None}
         by_time: dict[float, list[tuple[float, float]]] = {}
-        for t, _i, mem, pw, _clk, m in self.rows:
-            if m != mark:
+        for t, i, mem, pw, _clk, m in self.rows:
+            if m != mark or (gpus is not None and i not in gpus):
                 continue
             by_time.setdefault(t, []).append((mem, pw))
         if not by_time:
@@ -354,7 +363,8 @@ class GpuSampler(threading.Thread):
         peak_mem = 0.0
         for vals in by_time.values():
             total_power.append(sum(v[1] for v in vals))
-            peak_mem = max(peak_mem, sum(v[0] for v in vals))
+            # VRAM is the highest single-card peak (what decides whether a model fits a card)
+            peak_mem = max(peak_mem, max(v[0] for v in vals))
         return {
             "power_w_median": round(statistics.median(total_power), 1),
             "vram_peak_gb": round(peak_mem / 1024, 1),
@@ -399,6 +409,8 @@ def build_docker_cmd(preset: dict[str, Any], defaults: dict[str, Any]) -> tuple[
     # are merged over it so users can override CUDA_VISIBLE_DEVICES or the
     # WSL2 UVA workaround if they know better.
     env: dict[str, str] = {
+        # PCI bus order, so CUDA's device ids match nvidia-smi's (CUDA defaults to fastest-first)
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
         "CUDA_VISIBLE_DEVICES": str(gpus),
         "VLLM_USE_V2_MODEL_RUNNER": "0",
     }
@@ -416,7 +428,8 @@ def build_docker_cmd(preset: dict[str, Any], defaults: dict[str, Any]) -> tuple[
         cmd += ["-e", f"{key}={value}"]
     cmd += ["-p", f"{port}:8000"]
     if models_dir:
-        cmd += ["-v", f"{models_dir}:/models"]
+        # read-only: a benchmark has no business writing to your model store
+        cmd += ["-v", f"{models_dir}:/models:ro"]
     if hf_cache_volume:
         cmd += ["-v", f"{hf_cache_volume}:/root/.cache/huggingface"]
 
@@ -552,7 +565,7 @@ def run_preset(
             # Step 4: single-stream measurement for each context length.
             for ctx in args.contexts:
                 try:
-                    prompt = build_prompt(ctx, ftok, max_len, args.out_tokens)
+                    prompt = cold(build_prompt(ctx, ftok, max_len, args.out_tokens), f"{name} run {run_idx} ctx {ctx}")
                     m = measure_stream(port, served, prompt, args.request_timeout, args.out_tokens)
                     label = ctx_label(ctx)
                     metrics[label] = {
@@ -584,7 +597,7 @@ def run_preset(
                     save_failure_log(container, out_dir, name)
 
             # Step 6: power summary for the decode phase of this run.
-            summ = sampler.summary(mark)
+            summ = sampler.summary(mark, {int(g) for g in gpus.split(",") if g.strip().isdigit()})
             row["metrics"] = metrics
             row["power_w_median"] = summ.get("power_w_median")
             row["vram_peak_gb"] = summ.get("vram_peak_gb")

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vllm-bench results explorer</title>
+<meta name="description" content="Interactive results from vllm-bench: decode speed, quality gates, concurrency and power for open-weight models on vLLM.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="logo.svg" alt="" width="56" height="56">
+    <div>
+      <h1>vllm-bench results explorer</h1>
+      <p>Our September 2026 benchmark of open-weight models served by vLLM, one protocol for every model.</p>
+    </div>
+  </header>
+  <p class="meta" id="meta">Two modded RTX 4090D 48GB (Ada, 96GB total), 330 W per card, vLLM 0.26.0, 26 Sep 2026, three runs per figure (medians).
+    <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
+    <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
+
+  <div class="load">
+    <label class="file" for="csv">Load your own results.csv</label>
+    <input type="file" id="csv" accept=".csv,text/csv">
+    <button type="button" id="reset" hidden>Back to our data</button>
+    <p class="note">Read in your browser with FileReader. Nothing is uploaded. Any results.csv written by <code>bench.py</code> works; extraction, coding and tool_eval columns are optional.</p>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <main>
+    <section class="chart" aria-labelledby="h-rank">
+      <h2 id="h-rank">Decode speed</h2>
+      <p class="sub">Single-stream decode, tok/s. Whiskers show the lowest and highest of the runs where we kept them; otherwise the run-to-run spread is printed.</p>
+      <div class="controls">
+        <fieldset class="seg">
+          <legend>Prompt</legend>
+          <label><input type="radio" name="ctx" value="short" checked><span>Short</span></label>
+          <label><input type="radio" name="ctx" value="long"><span id="ctx-long-label">16k</span></label>
+        </fieldset>
+        <label>Sort
+          <select id="sort">
+            <option value="desc">Fastest first</option>
+            <option value="asc">Slowest first</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+        <label>GPUs
+          <select id="gpus">
+            <option value="all">All</option>
+            <option value="1">One GPU</option>
+            <option value="2">Two or more</option>
+          </select>
+        </label>
+        <label>Filter
+          <input type="search" id="filter" placeholder="model or quant" autocomplete="off">
+        </label>
+      </div>
+      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched, labelled)</span><span><i class="sw-whisk"></i>lowest to highest run</span></div>
+      <div class="plot" id="rank"></div>
+      <p class="foot" id="rank-foot"></p>
+    </section>
+
+    <section class="chart" aria-labelledby="h-scatter">
+      <h2 id="h-scatter">Speed against tool-calling quality</h2>
+      <p class="sub">Short-prompt decode tok/s against the tool-eval pass rate at temperature 0.2. Models without a score are left out. Hover or tab to a point for its name.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw-dot"></i>one GPU</span><span><i class="sw-sq"></i>two GPUs</span></div>
+      <div class="plot" id="scatter"></div>
+      <p class="foot" id="scatter-foot"></p>
+    </section>
+
+    <section class="chart" aria-labelledby="h-conc">
+      <h2 id="h-conc">One request against four at once</h2>
+      <p class="sub">Output tok/s for one stream, and the total across four simultaneous short requests.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw-pale"></i>1 request (upper bar)</span><span><i class="sw-one"></i>4 at once, total (lower bar)</span></div>
+      <div class="plot" id="conc"></div>
+    </section>
+
+    <section class="chart" aria-labelledby="h-watt">
+      <h2 id="h-watt">Tokens per watt</h2>
+      <p class="sub">Short-prompt decode tok/s divided by median board power during decode. One-card rows count the working card; two-card rows add both.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched, labelled)</span></div>
+      <div class="plot" id="watt"></div>
+    </section>
+
+    <section class="chart" aria-labelledby="h-ladder">
+      <h2 id="h-ladder">Qwen3.6-27B quantisation ladder <span class="ours" hidden>Our data</span></h2>
+      <p class="sub">Same model, same card, five configurations. Single-stream decode, short prompt, tok/s.</p>
+      <div class="plot" id="ladder"></div>
+    </section>
+
+    <section class="chart" aria-labelledby="h-layout">
+      <h2 id="h-layout">One card or two: Qwen3.8-27B AWQ <span class="ours" hidden>Our data</span></h2>
+      <p class="sub">The same model on one card, split across two with tensor parallel, and pipelined across two. Output tok/s, with cold 16k time to first token.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw-pale"></i>1 request (upper bar)</span><span><i class="sw-one"></i>4 at once, total (lower bar)</span></div>
+      <div class="plot" id="layout"></div>
+    </section>
+
+    <details class="table">
+      <summary>All figures as a table</summary>
+      <div class="tablewrap" id="table"></div>
+    </details>
+  </main>
+
+  <footer>
+    vllm-bench is MIT licensed. Built by Richard Baxter at <a href="https://houtini.com/">Houtini</a>.
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

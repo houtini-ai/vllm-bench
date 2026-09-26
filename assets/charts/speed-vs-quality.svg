@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="720" viewBox="0 0 800 720" role="img" aria-label="Speed against tool-calling quality" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Speed against tool-calling quality</title>
+<defs>
+<linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#84cc16"/></linearGradient>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0f0f14" stroke-width="2.4" stroke-opacity="0.75"/></pattern>
+</defs>
+<rect width="800" height="720" fill="#0f0f14"/>
+<text x="24.0" y="36.0" font-size="20" fill="#f4f4f5" text-anchor="start" font-weight="bold" class="title">Speed against tool-calling quality</text>
+<text x="24.0" y="60.0" font-size="13" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="subtitle">Short-prompt decode tok/s against tool-eval pass rate; rows without a score are left out</text>
+<circle cx="30" cy="82" r="5" fill="#84cc16"/>
+<text x="40.0" y="86.0" font-size="12" fill="#a1a1aa" text-anchor="start" font-weight="normal">one GPU</text>
+<rect x="120" y="77" width="10" height="10" fill="none" stroke="#f4f4f5" stroke-width="2"/>
+<text x="136.0" y="86.0" font-size="12" fill="#a1a1aa" text-anchor="start" font-weight="normal">two GPUs</text>
+<line class="axis-zero" x1="72" y1="636.0" x2="764" y2="636.0" stroke="#52525b"/>
+<text x="64.0" y="640.0" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick-zero">0%</text>
+<line x1="72" y1="534.4" x2="764" y2="534.4" stroke="#26262e"/>
+<text x="64.0" y="538.4" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick">20%</text>
+<line x1="72" y1="432.8" x2="764" y2="432.8" stroke="#26262e"/>
+<text x="64.0" y="436.8" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick">40%</text>
+<line x1="72" y1="331.2" x2="764" y2="331.2" stroke="#26262e"/>
+<text x="64.0" y="335.2" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick">60%</text>
+<line x1="72" y1="229.6" x2="764" y2="229.6" stroke="#26262e"/>
+<text x="64.0" y="233.6" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick">80%</text>
+<line x1="72" y1="128.0" x2="764" y2="128.0" stroke="#26262e"/>
+<text x="64.0" y="132.0" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal" class="tick">100%</text>
+<line class="axis-zero" x1="72.0" y1="128.0" x2="72.0" y2="636.0" stroke="#52525b" stroke-width="1.2"/>
+<text x="72.0" y="652.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick-zero">0</text>
+<line x1="245.0" y1="128.0" x2="245.0" y2="636.0" stroke="#26262e"/>
+<text x="245.0" y="652.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">100</text>
+<line x1="418.0" y1="128.0" x2="418.0" y2="636.0" stroke="#26262e"/>
+<text x="418.0" y="652.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">200</text>
+<line x1="591.0" y1="128.0" x2="591.0" y2="636.0" stroke="#26262e"/>
+<text x="591.0" y="652.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">300</text>
+<line x1="764.0" y1="128.0" x2="764.0" y2="636.0" stroke="#26262e"/>
+<text x="764.0" y="652.0" font-size="11" fill="#a1a1aa" text-anchor="middle" font-weight="normal" class="tick">400</text>
+<text x="764.0" y="670.0" font-size="11" fill="#a1a1aa" text-anchor="end" font-weight="normal">decode tok/s</text>
+<text x="32.0" y="114.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal">tool-eval pass rate (of 147)</text>
+<text x="144.8" y="147.0" font-size="11" fill="#f4f4f5" text-anchor="middle" font-weight="normal" class="label">Gemma 4 31B</text>
+<text x="324.6" y="163.1" font-size="11" fill="#f4f4f5" text-anchor="end" font-weight="normal" class="label">gpt-oss-120b</text>
+<text x="339.1" y="188.5" font-size="11" fill="#f4f4f5" text-anchor="middle" font-weight="normal" class="label">Gemma 4 26B-A4B</text>
+<text x="433.7" y="183.8" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">LFM2.5-8B-A1B</text>
+<text x="359.7" y="214.9" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Nemotron-3.5-Lightning-30B</text>
+<text x="616.4" y="284.1" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">LFM2.5-1.2B</text>
+<line x1="159.0" y1="183.3" x2="249.1" y2="274.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="278.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.8-27B (split, TP2)</text>
+<line x1="183.1" y1="221.3" x2="249.1" y2="291.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="295.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.6-27B + MTP</text>
+<line x1="146.6" y1="197.1" x2="249.1" y2="308.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="312.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.6-27B NVFP4</text>
+<line x1="133.9" y1="193.7" x2="249.1" y2="325.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="329.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.8-27B</text>
+<line x1="130.0" y1="193.7" x2="249.1" y2="342.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="346.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.8-27B (pipelined, PP2)</text>
+<line x1="100.7" y1="176.4" x2="249.1" y2="359.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="363.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.8-27B block-FP8</text>
+<line x1="154.0" y1="221.3" x2="249.1" y2="376.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="380.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.6-27B</text>
+<line x1="100.7" y1="200.6" x2="249.1" y2="393.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="397.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.6-27B block-FP8</text>
+<line x1="160.7" y1="242.0" x2="249.1" y2="410.0" stroke="#52525b" stroke-width="1"/>
+<text x="253.1" y="414.0" font-size="11" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="label">Qwen3.6-27B AutoRound</text>
+<circle cx="607.4" cy="280.1" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>LFM2.5-1.2B</title></circle>
+<circle cx="424.7" cy="179.8" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>LFM2.5-8B-A1B</title></circle>
+<circle cx="350.7" cy="210.9" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Nemotron-3.5-Lightning-30B</title></circle>
+<circle cx="339.1" cy="169.5" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Gemma 4 26B-A4B</title></circle>
+<rect x="328.6" y="154.1" width="10" height="10" fill="#0f0f14" stroke="#f4f4f5" stroke-width="2"><title>gpt-oss-120b</title></rect>
+<circle cx="183.1" cy="221.3" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.6-27B + MTP</title></circle>
+<circle cx="160.7" cy="242.0" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.6-27B AutoRound</title></circle>
+<rect x="154.0" y="178.3" width="10" height="10" fill="#0f0f14" stroke="#f4f4f5" stroke-width="2"><title>Qwen3.8-27B (split, TP2)</title></rect>
+<circle cx="154.0" cy="221.3" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.6-27B</title></circle>
+<circle cx="146.6" cy="197.1" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.6-27B NVFP4</title></circle>
+<circle cx="144.8" cy="128.0" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Gemma 4 31B</title></circle>
+<circle cx="133.9" cy="193.7" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.8-27B</title></circle>
+<rect x="125.0" y="188.7" width="10" height="10" fill="#0f0f14" stroke="#f4f4f5" stroke-width="2"><title>Qwen3.8-27B (pipelined, PP2)</title></rect>
+<circle cx="100.7" cy="176.4" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.8-27B block-FP8</title></circle>
+<circle cx="100.7" cy="200.6" r="5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"><title>Qwen3.6-27B block-FP8</title></circle>
+<text x="24.0" y="704.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="source">Source: vllm-bench, two RTX 4090D 48GB at 330 W, vLLM 0.26.0, 26 Sep 2026, median of three runs</text>
+</svg>
