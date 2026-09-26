@@ -1,0 +1,39 @@
+# vllm-bench presets. Copy to presets.toml and edit.
+# Put the smallest model first: a harness problem then shows up in two minutes,
+# not forty minutes into loading a 120B.
+
+[defaults]
+image = "vllm/vllm-openai:v0.26.0"   # pin it; :latest can change between runs
+gpus = "0"                          # CUDA device ids, e.g. "0" or "0,1"
+port = 8001                         # host port for the bench container
+models_dir = "/path/to/models"      # host folder mounted at /models (leave "" for HF repo ids only)
+hf_cache_volume = "vllm_hf-cache"   # docker volume for the Hugging Face cache
+gpu_memory_utilization = 0.92
+kv_cache_dtype = "fp8"
+common_args = ["--enable-prefix-caching", "--max-num-batched-tokens", "8192", "--max-num-seqs", "16"]
+
+# [defaults.env]                    # extra container environment variables, if you need them
+# HF_TOKEN = "..."                  # only for gated models; never commit a real token
+
+[[preset]]
+name = "qwen3.6-27b-awq"
+model = "/models/Qwen3.6-27B-AWQ"
+served_name = "qwen3.6-27b"
+max_model_len = 131072
+# Thinking goes off on the SERVER, so the client never sends anything model-specific.
+args = ["--default-chat-template-kwargs", '{"enable_thinking": false}']
+
+[[preset]]
+name = "qwen3.6-27b-awq-mtp"
+model = "/models/Qwen3.6-27B-AWQ"
+served_name = "qwen3.6-27b"
+max_model_len = 131072
+args = ["--default-chat-template-kwargs", '{"enable_thinking": false}',
+        "--speculative-config.method", "mtp", "--speculative-config.num_speculative_tokens", "2"]
+
+[[preset]]
+name = "nemotron-super-120b-tp2"
+model = "/models/Nemotron-3-Super-120B-AWQ"
+served_name = "nemotron-super"
+gpus = "0,1"
+args = ["--tensor-parallel-size", "2"]
