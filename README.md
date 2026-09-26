@@ -4,6 +4,8 @@
 
 # vllm-bench
 
+**Full write-up:** [How to Benchmark vLLM: Find the Best Model, Quant and Settings for Your GPU](https://houtini.com/articles/how-to-benchmark-vllm/) · **Results explorer:** [houtini-ai.github.io/vllm-bench](https://houtini-ai.github.io/vllm-bench/)
+
 `vllm-bench` is a single-file, standard-library-only Python 3.11+ harness that benchmarks open-weight LLMs served by vLLM in Docker, one configuration at a time, under one fixed protocol. It records decode speed, prefill speed, time to first token, concurrent throughput, power draw, and peak VRAM, so you can compare weights, quantisations, and vLLM flags on your own GPU.
 
 ## Why
