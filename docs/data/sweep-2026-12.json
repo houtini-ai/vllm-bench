@@ -1,7 +1,7 @@
 {
  "title": "vllm-bench December 2026 coding bake-off",
  "hardware": "Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card",
- "engine": "vLLM 0.26.0",
+ "engine": "vLLM 0.26.0 (frontier models on 0.34.0)",
  "date": "2026-12-05",
  "runs": 3,
  "concurrency": 4,
@@ -182,16 +182,47 @@
    ],
    "toolNote": "t=1.15 lane 131/147",
    "role": "biggest that fits, TP2"
+  },
+  {
+   "label": "Nemotron-3.5-Super-VL-120B-A12B",
+   "quant": "NVFP4",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 14.8,
+    "mid": 14.3,
+    "long": 14.6
+   },
+   "conc": 57.6,
+   "ttft16k": 5.135,
+   "prefill16k": 3008.0,
+   "watts": 171,
+   "vram": 43.1,
+   "spread": 6.1,
+   "extraction": [
+    7,
+    8
+   ],
+   "coding": [
+    12,
+    12
+   ],
+   "probe": [
+    39,
+    39
+   ],
+   "tool": [
+    95,
+    147
+   ],
+   "toolNote": "t=1.15 lane 95/147; vLLM 0.34.0",
+   "role": "hybrid Mamba-Transformer VL"
   }
  ],
  "failed": [
   {
    "label": "Qwen4-35B-A3B-FP8",
-   "error": "blocked: needs the vllm/vllm-openai:qwen4 day-0 engine (0.26.0/0.34.0 lack qwen4_moe) + --trust-remote-code; 60GB block-FP8, TP2-only. Weights downloaded; not benched."
-  },
-  {
-   "label": "Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
-   "error": "blocked: nemotron_h_omni arch needs a newer engine + --trust-remote-code; VL flagship, TP2-only. Not benched."
+   "error": "attempted on the vllm/vllm-openai:qwen4 day-0 engine (TP2, TRC): weights load (24.7/22.9 GB) but the engine OOMs at dynamic KV allocation (extend_kv_cache -> 'GPU driver error 2: out of memory') on every lever tried (util 0.92/0.85, enforce-eager, CuMem allocator off). A WSL2 CUDA-VMM wall on the newer engine; needs investigation, not a flag. 35B/3B-active anyway, so cannot beat the 39/39 probe ceiling the Leg-A coders already hit."
   }
  ]
 }
