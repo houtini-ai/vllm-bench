@@ -15,14 +15,19 @@
     <img src="logo.svg" alt="" width="56" height="56">
     <div>
       <h1>vllm-bench results explorer</h1>
-      <p>Our September 2026 benchmark of open-weight models served by vLLM, one protocol for every model.</p>
+      <p>Our benchmark of open-weight models served by vLLM, one protocol for every model.</p>
     </div>
   </header>
-  <p class="meta" id="meta">Two modded RTX 4090D 48GB (Ada, 96GB total), 330 W per card, vLLM 0.26.0, 26 Sep 2026, three runs per figure (medians).
+  <p class="meta" id="meta">Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card, vLLM 0.26.0, three runs per figure (medians).
     <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
     <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
 
   <div class="load">
+    <label class="dataset" for="dataset">Dataset</label>
+    <select id="dataset">
+      <option value="sweep-2026-12.json">Coding bake-off — Dec 2026</option>
+      <option value="sweep-2026-09.json">Full fleet — Sep 2026</option>
+    </select>
     <label class="file" for="csv">Load your own results.csv</label>
     <input type="file" id="csv" accept=".csv,text/csv">
     <button type="button" id="reset" hidden>Back to our data</button>
@@ -85,13 +90,13 @@
       <div class="plot" id="watt"></div>
     </section>
 
-    <section class="chart" aria-labelledby="h-ladder">
+    <section class="chart" id="sec-ladder" aria-labelledby="h-ladder">
       <h2 id="h-ladder">Qwen3.6-27B quantisation ladder <span class="ours" hidden>Our data</span></h2>
       <p class="sub">Same model, same card, five configurations. Single-stream decode, short prompt, tok/s.</p>
       <div class="plot" id="ladder"></div>
     </section>
 
-    <section class="chart" aria-labelledby="h-layout">
+    <section class="chart" id="sec-layout" aria-labelledby="h-layout">
       <h2 id="h-layout">One card or two: Qwen3.8-27B AWQ <span class="ours" hidden>Our data</span></h2>
       <p class="sub">The same model on one card, split across two with tensor parallel, and pipelined across two. Output tok/s, with cold 16k time to first token.</p>
       <div class="legend" aria-hidden="true"><span><i class="sw-pale"></i>1 request (upper bar)</span><span><i class="sw-one"></i>4 at once, total (lower bar)</span></div>

@@ -254,6 +254,11 @@
   }
 
   function renderStudies() {
+    var hasStudies = !!(state.ours.ladder && state.ours.layout);
+    var ls = $('sec-ladder'), ly = $('sec-layout');
+    if (ls) ls.hidden = !hasStudies;
+    if (ly) ly.hidden = !hasStudies;
+    if (!hasStudies) return;   // a focused dataset (e.g. the coding bake-off) has no quant ladder / card layout
     var has = function (st) { return !!findOurs(st.label); };
     hbar($('ladder'), state.ours.ladder.steps.filter(has).map(function (st) {
       var m = findOurs(st.label);
@@ -277,6 +282,7 @@
       ['Spread %', function (m) { return m.spread != null ? m.spread : ''; }],
       ['Extraction', function (m) { return m.extraction ? m.extraction.join('/') : ''; }],
       ['Coding', function (m) { return m.coding ? m.coding.join('/') : ''; }],
+      ['Code accuracy', function (m) { return m.probe ? m.probe.join('/') : 'n/a'; }],
       ['Tool-eval', function (m) { return m.tool ? m.tool.join('/') : (m.toolNote || ''); }]];
     var h = '<table><caption class="sr-only">All figures</caption><thead><tr>' +
       cols.map(function (c) { return '<th scope="col">' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -400,8 +406,33 @@
 
   // ------------------------------------------------------------ wiring
 
-  function init(data) {
+  function applyDataset(data) {
     state.ours = data;
+    var meta = $('meta');
+    if (meta) {
+      meta.innerHTML = esc(data.hardware || '') + (data.engine ? ', ' + esc(data.engine) : '') +
+        (data.date ? ', ' + esc(data.date) : '') + ', ' + (data.runs || 3) + ' runs per figure (medians). ' +
+        '<a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> &middot; ' +
+        '<a href="https://github.com/houtini-ai/vllm-bench">The repo</a>';
+    }
+    useOurs();
+  }
+
+  function loadDataset(name) {
+    $('status').className = 'status';
+    $('status').textContent = 'Loading…';
+    fetch('data/' + name)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(applyDataset)
+      .catch(function (e) {
+        $('status').className = 'status error';
+        $('status').textContent = 'Could not load ' + name + ' (' + e.message + '). You can still load your own results.csv.';
+        state.ours = { models: [], failed: [], contexts: { long: '16k' } };
+        renderAll();
+      });
+  }
+
+  function wire() {
     tip = $('tip');
     document.querySelectorAll('input[name="ctx"]').forEach(function (r) {
       r.addEventListener('change', function () { state.ctx = r.value; renderRank(); });
@@ -411,6 +442,8 @@
     $('filter').addEventListener('input', function (e) { state.filter = e.target.value; renderRank(); });
     $('csv').addEventListener('change', function (e) { if (e.target.files[0]) loadFile(e.target.files[0]); });
     $('reset').addEventListener('click', function () { $('csv').value = ''; useOurs(); });
+    var ds = $('dataset');
+    if (ds) ds.addEventListener('change', function (e) { loadDataset(e.target.value); });
     var last = 0, timer = null;
     window.addEventListener('resize', function () {
       var w = document.documentElement.clientWidth;
@@ -419,17 +452,8 @@
       clearTimeout(timer);
       timer = setTimeout(renderAll, 120);
     });
-    useOurs();
   }
 
-  fetch('data/sweep-2026-09.json')
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(init)
-    .catch(function (e) {
-      $('status').className = 'status error';
-      $('status').textContent = 'Could not load our results (' + e.message + '). You can still load your own results.csv.';
-      state.ours = { models: [], failed: [], contexts: { long: '16k' }, ladder: { steps: [] }, layout: { steps: [] } };
-      tip = $('tip');
-      $('csv').addEventListener('change', function (ev) { if (ev.target.files[0]) loadFile(ev.target.files[0]); });
-    });
+  wire();
+  loadDataset($('dataset') ? $('dataset').value : 'sweep-2026-09.json');
 })();
