@@ -116,6 +116,14 @@
       <div class="plot" id="layout"></div>
     </section>
 
+    <section class="chart" id="sec-repro" aria-labelledby="h-repro">
+      <h2 id="h-repro">Reproduce: vLLM launch settings</h2>
+      <p class="sub">The exact command behind each row — served model name, KV dtype, tensor-parallel size,
+        parsers and the batching flags. Copy gives you a ready-to-paste shell snippet with the env vars.
+        The four production models run on the pinned engine; the frontier rows note their off-pin image.</p>
+      <div class="repro" id="repro"></div>
+    </section>
+
     <details class="csvload">
       <summary>Load your own results.csv</summary>
       <div class="load">

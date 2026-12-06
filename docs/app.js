@@ -429,6 +429,61 @@
     });
   }
 
+  // ------------------------------------------------------------ Reproduce: copy-paste vLLM settings
+  // One card per model that ships a `launch` block in the dataset: the exact `vllm serve` line we
+  // ran, its env vars and engine, and a Copy button that yields a ready-to-paste shell snippet.
+  function reproSnippet(L) {
+    var lines = [];
+    if (L.engine) lines.push('# engine image: ' + L.engine);
+    (L.env || []).forEach(function (e) { lines.push('export ' + e); });
+    lines.push(L.cmd);
+    return lines.join('\n');
+  }
+  function renderReproduce() {
+    var el = $('repro'); if (!el) return;
+    var ms = state.models.filter(function (m) { return m && m.launch && m.launch.cmd; });
+    if (!ms.length) {
+      el.innerHTML = '<p class="empty">This sweep does not carry launch settings.</p>';
+      return;
+    }
+    var html = ms.map(function (m) {
+      var L = m.launch, snippet = reproSnippet(L);
+      var eng = L.engine ? esc(L.engine) : 'pinned vLLM 0.26.0';
+      var dflt = m.default ? '<span class="repro-default">default coder</span>' : '';
+      return '<article class="repro-card' + (m.default ? ' is-default' : '') + '">' +
+        '<header class="repro-head">' +
+          '<div class="repro-id"><span class="repro-name">' + esc(m.label) + '</span>' +
+            '<span class="repro-quant mono">' + esc(m.quant || '') + '</span>' + dflt + '</div>' +
+          '<button type="button" class="copy-btn" data-copy="' + esc(snippet) + '">Copy</button>' +
+        '</header>' +
+        '<div class="repro-meta mono">' +
+          '<span>serves as <b>' + esc(L.served) + '</b></span>' +
+          '<span>engine ' + eng + '</span>' +
+          (L.env && L.env.length ? '<span>env ' + esc(L.env.join('  ')) + '</span>' : '') +
+        '</div>' +
+        '<pre class="cmd mono"><code>' + esc(snippet) + '</code></pre>' +
+        (L.note ? '<p class="repro-note">' + esc(L.note) + '</p>' : '') +
+      '</article>';
+    }).join('');
+    el.innerHTML = html;
+    el.querySelectorAll('.copy-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var txt = b.getAttribute('data-copy');
+        var done = function () { b.textContent = 'Copied'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
+        } else { fallbackCopy(txt); done(); }
+      });
+    });
+  }
+  function fallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
   function renderAll() {
     $('ctx-long-label').textContent = state.longName;
     renderTiles();
@@ -438,6 +493,7 @@
     renderConc();
     renderWatt();
     renderStudies();
+    renderReproduce();
   }
 
   // ------------------------------------------------------------ CSV (bench.py results.csv)

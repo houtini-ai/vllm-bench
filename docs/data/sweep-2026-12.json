@@ -52,7 +52,17 @@
    "probe2hard": [
     55,
     57
-   ]
+   ],
+   "launch": {
+    "model": "cyankiwi/Qwen3.6-27B-AWQ-INT4",
+    "served": "qwen3.6-27b",
+    "engine": null,
+    "env": [
+     "VLLM_USE_V2_MODEL_RUNNER=0"
+    ],
+    "cmd": "vllm serve cyankiwi/Qwen3.6-27B-AWQ-INT4 --served-model-name qwen3.6-27b --max-model-len 131072 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
+    "note": "Incumbent daily driver; also the `local` delegation alias. One card."
+   }
   },
   {
    "label": "Qwen3-Coder-30B-A3B",
@@ -95,7 +105,17 @@
    "probe2hard": [
     57,
     57
-   ]
+   ],
+   "launch": {
+    "model": "cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit",
+    "served": "qwen3-coder-30b",
+    "engine": null,
+    "env": [
+     "VLLM_USE_V2_MODEL_RUNNER=0"
+    ],
+    "cmd": "vllm serve cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit --served-model-name qwen3-coder-30b --max-model-len 131072 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
+    "note": "Top probe-v2 score (96/96). Dedicated small coder, one card."
+   }
   },
   {
    "label": "Qwen3.6-35B-A3B",
@@ -138,7 +158,17 @@
    "probe2hard": [
     56,
     57
-   ]
+   ],
+   "launch": {
+    "model": "cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit",
+    "served": "qwen3.6-35b-a3b",
+    "engine": null,
+    "env": [
+     "VLLM_USE_V2_MODEL_RUNNER=0"
+    ],
+    "cmd": "vllm serve cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit --served-model-name qwen3.6-35b-a3b --max-model-len 131072 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
+    "note": "MoE general/coder, one card."
+   }
   },
   {
    "label": "Qwen3-Coder-Next-80B-A3B",
@@ -179,6 +209,17 @@
     56,
     57
    ],
+   "launch": {
+    "model": "cyankiwi/Qwen3-Coder-Next-AWQ-8bit",
+    "served": "coder-next",
+    "engine": null,
+    "env": [
+     "VLLM_USE_V2_MODEL_RUNNER=0",
+     "NCCL_P2P_DISABLE=1"
+    ],
+    "cmd": "vllm serve cyankiwi/Qwen3-Coder-Next-AWQ-8bit --served-model-name coder-next --max-model-len 196608 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 2 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --disable-custom-all-reduce",
+    "note": "Chosen default coder. TP2 over a x4 PCIe link, so NCCL P2P and custom all-reduce are off."
+   },
    "default": true
   },
   {
@@ -222,7 +263,17 @@
    "probe2hard": [
     56,
     57
-   ]
+   ],
+   "launch": {
+    "model": "NVIDIA-Nemotron-3-Super-120B-A12B-AWQ-4bit",
+    "served": "nemotron-super",
+    "engine": null,
+    "env": [
+     "VLLM_USE_V2_MODEL_RUNNER=0"
+    ],
+    "cmd": "vllm serve NVIDIA-Nemotron-3-Super-120B-A12B-AWQ-4bit --served-model-name nemotron-super --max-model-len 32768 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 2 --enable-expert-parallel --reasoning-parser nemotron_v3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --default-chat-template-kwargs '{\"enable_thinking\": false}' --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
+    "note": "Biggest that fits at TP2 (local AWQ 4-bit build). Tool/agent model, weaker as a pure coder."
+   }
   },
   {
    "label": "Nemotron-3.5-Super-VL-120B-A12B",
@@ -265,7 +316,17 @@
    "probe2hard": [
     57,
     57
-   ]
+   ],
+   "launch": {
+    "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+    "served": "nemotron-3.5-super-vl",
+    "engine": "vllm/vllm-openai:v0.34.0",
+    "env": [
+     "NCCL_P2P_DISABLE=1"
+    ],
+    "cmd": "vllm serve nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 --served-model-name nemotron-3.5-super-vl --max-model-len 32768 --kv-cache-dtype auto --gpu-memory-utilization 0.85 --tensor-parallel-size 2 --trust-remote-code --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder --enable-auto-tool-choice --mamba-ssm-cache-dtype float16 --limit-mm-per-prompt '{\"image\": 1, \"video\": 1}' --disable-custom-all-reduce --enforce-eager --default-chat-template-kwargs '{\"enable_thinking\": false}' --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
+    "note": "Benchmark-only: off-pin engine + trust-remote-code (production pin untouched). Vision/video flagship."
+   }
   },
   {
    "label": "Qwen4-35B-A3B",
@@ -296,7 +357,18 @@
    "probe2hard": [
     56,
     57
-   ]
+   ],
+   "launch": {
+    "model": "Qwen/Qwen4-35B-A3B-FP8",
+    "served": "qwen4-35b",
+    "engine": "vllm/vllm-openai:qwen4 (day-0 nightly, 0.1.dev26393)",
+    "env": [
+     "NCCL_P2P_DISABLE=1",
+     "HF_TOKEN=<your token>  # gated repo"
+    ],
+    "cmd": "vllm serve Qwen/Qwen4-35B-A3B-FP8 --served-model-name qwen4-35b --max-model-len 32768 --kv-cache-dtype auto --gpu-memory-utilization 0.85 --tensor-parallel-size 2 --trust-remote-code --reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice --enforce-eager --disable-custom-all-reduce --default-chat-template-kwargs '{\"enable_thinking\": false}' --no-enable-extensible-kv-cache --kv-cache-memory-bytes 14g --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
+    "note": "Benchmark-only: day-0 nightly engine. On WSL2 the two fix flags are mandatory — --no-enable-extensible-kv-cache kills the CUDA-VMM KV OOM, --kv-cache-memory-bytes avoids the large-contiguous-cudaMalloc wall. See the 2026-12-06 sweep-log."
+   }
   }
  ],
  "failed": []
