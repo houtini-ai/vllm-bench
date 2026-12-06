@@ -13,9 +13,23 @@
     ctx: 'short',
     sort: 'desc',
     gpus: 'all',
-    filter: ''
+    filter: '',
+    tfilter: '',                         // the dense table's own filter
+    tsort: { key: 'decode.short', dir: 'desc' }
   };
   var $ = function (id) { return document.getElementById(id); };
+
+  // Live theme palette — read the CSS custom properties so SVG charts match the
+  // active (dark/light) theme. Called at render time.
+  function pal() {
+    var s = getComputedStyle(document.documentElement);
+    var g = function (n, d) { var v = s.getPropertyValue(n).trim(); return v || d; };
+    return {
+      bg: g('--bg', '#0B0D10'), text: g('--text', '#E8EDF4'), muted: g('--muted', '#8B95A5'),
+      pale: g('--pale', '#9aa4b2'), accent: g('--accent', '#38BDF8'),
+      gradA: g('--grad-a', '#34D399'), gradB: g('--grad-b', '#38BDF8')
+    };
+  }
 
   // ------------------------------------------------------------ helpers
 
@@ -52,12 +66,13 @@
   function widthOf(el) { return Math.max(300, Math.floor(el.getBoundingClientRect().width)); }
 
   function svgOpen(w, h, label) {
+    var P = pal();
     return '<svg xmlns="' + NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h +
       '" role="img" aria-label="' + esc(label) + '"><defs>' +
-      '<linearGradient id="g-' + label.length + '" x1="0" x2="1"><stop offset="0" stop-color="#10b981"/>' +
-      '<stop offset="1" stop-color="#84cc16"/></linearGradient>' +
+      '<linearGradient id="g-' + label.length + '" x1="0" x2="1"><stop offset="0" stop-color="' + P.gradA + '"/>' +
+      '<stop offset="1" stop-color="' + P.gradB + '"/></linearGradient>' +
       '<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<line x1="0" y1="0" x2="0" y2="6" stroke="#0f0f14" stroke-width="2.4" stroke-opacity="0.75"/></pattern></defs>';
+      '<line x1="0" y1="0" x2="0" y2="6" stroke="' + P.bg + '" stroke-width="2.4" stroke-opacity="0.75"/></pattern></defs>';
   }
 
   // ------------------------------------------------------------ horizontal bars
@@ -66,6 +81,7 @@
   // narrow ones put it above, so text stays a real, readable size on a phone.
   function hbar(el, rows, opt) {
     if (!rows.length) { el.innerHTML = '<p class="empty">' + esc(opt.empty || 'No rows to show.') + '</p>'; return; }
+    var P = pal();
     var w = widthOf(el), paired = rows.some(function (r) { return r.v2 != null; });
     var stacked = w < 600;
     var labelW = stacked ? 0 : Math.min(250, Math.max.apply(null, rows.map(function (r) { return textW(r.label); })) + 16);
@@ -94,7 +110,7 @@
       s += '<text x="' + (stacked ? x0 : labelW) + '" y="' + labelY + '" text-anchor="' + (stacked ? 'start' : 'end') +
         '">' + esc(r.label) + (stacked && r.tag ? '<tspan class="muted" dx="6">' + esc(r.tag) + '</tspan>' : '') + '</text>';
       if (paired) {
-        [[r.v, '#d4d4d8', 0], [r.v2, 'url(#' + gid + ')', 1]].forEach(function (b) {
+        [[r.v, P.pale, 0], [r.v2, 'url(#' + gid + ')', 1]].forEach(function (b) {
           if (b[0] == null) return;
           var yy = by + b[2] * (barH + 1);
           s += '<rect class="bar" x="' + x0 + '" y="' + yy + '" width="' + Math.max(0, sx(b[0]) - x0) + '" height="' +
@@ -110,7 +126,7 @@
       var end = sx(r.v);
       if (r.whisk) {
         var a = sx(r.whisk[0]), b = sx(r.whisk[1]), m = by + barH / 2;
-        s += '<g stroke="#f4f4f5" stroke-width="1.5"><line x1="' + a + '" x2="' + b + '" y1="' + m + '" y2="' + m + '"/>' +
+        s += '<g stroke="' + P.text + '" stroke-width="1.5"><line x1="' + a + '" x2="' + b + '" y1="' + m + '" y2="' + m + '"/>' +
           '<line x1="' + a + '" x2="' + a + '" y1="' + (m - 5) + '" y2="' + (m + 5) + '"/>' +
           '<line x1="' + b + '" x2="' + b + '" y1="' + (m - 5) + '" y2="' + (m + 5) + '"/></g>';
         end = Math.max(end, b);
@@ -142,6 +158,7 @@
   function scatter(el, models) {
     var pts = models.filter(function (m) { return m.tool && m.decode.short != null; });
     if (!pts.length) { el.innerHTML = '<p class="empty">No tool_eval scores in this data, so there is nothing to plot.</p>'; return; }
+    var P = pal();
     var w = widthOf(el), h = Math.round(Math.min(520, Math.max(340, w * 0.62)));
     var x0 = 48, x1 = w - 16, y0 = 14, y1 = h - 40;
     var xt = niceTicks(Math.max.apply(null, pts.map(function (m) { return m.decode.short; })));
@@ -180,8 +197,8 @@
         esc(fmt(m.decode.short) + ' tok/s, ' + m.tool[0] + '/' + m.tool[1] + ' tool-eval' + (m.cards > 1 ? ', ' + m.cards + ' GPUs' : '')) + '">';
       s += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="transparent"/>';
       s += m.cards > 1
-        ? '<rect class="ring" x="' + (x - 5) + '" y="' + (y - 5) + '" width="10" height="10" fill="#0f0f14" stroke="#f4f4f5" stroke-width="2"/>'
-        : '<circle class="ring" cx="' + x + '" cy="' + y + '" r="5.5" fill="#84cc16" stroke="#0f0f14" stroke-width="1.5"/>';
+        ? '<rect class="ring" x="' + (x - 5) + '" y="' + (y - 5) + '" width="10" height="10" fill="' + P.bg + '" stroke="' + P.text + '" stroke-width="2"/>'
+        : '<circle class="ring" cx="' + x + '" cy="' + y + '" r="5.5" fill="' + P.accent + '" stroke="' + P.bg + '" stroke-width="1.5"/>';
       s += '</g>';
     });
     el.innerHTML = s + '</svg>';
@@ -271,36 +288,153 @@
     document.querySelectorAll('.ours').forEach(function (e) { e.hidden = !state.user; });
   }
 
-  function renderTable() {
-    var cols = [['Model', function (m) { return m.label; }], ['Quant', function (m) { return m.quant || ''; }],
-      ['GPUs', function (m) { return m.cards; }],
-      ['Decode short', function (m) { return fmt(m.decode.short); }],
-      ['Decode ' + state.longName, function (m) { return fmt(m.decode.long); }],
-      ['4 at once', function (m) { return fmt(m.conc); }],
-      ['Cold 16k TTFT s', function (m) { return m.ttft16k != null ? m.ttft16k.toFixed(2) : ''; }],
-      ['W', function (m) { return m.watts != null ? Math.round(m.watts) : ''; }],
-      ['Spread %', function (m) { return m.spread != null ? m.spread : ''; }],
-      ['Extraction', function (m) { return m.extraction ? m.extraction.join('/') : ''; }],
-      ['Coding', function (m) { return m.coding ? m.coding.join('/') : ''; }],
-      ['Code accuracy', function (m) { return m.probe ? m.probe.join('/') : 'n/a'; }],
-      ['Tool-eval', function (m) { return m.tool ? m.tool.join('/') : (m.toolNote || ''); }]];
-    var h = '<table><caption class="sr-only">All figures</caption><thead><tr>' +
-      cols.map(function (c) { return '<th scope="col">' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    state.models.slice().sort(function (a, b) { return (b.decode.short || 0) - (a.decode.short || 0); })
-      .forEach(function (m) {
-        h += '<tr>' + cols.map(function (c) { return '<td>' + esc(c[1](m)) + '</td>'; }).join('') + '</tr>';
+  // ---- headline stat tiles ----
+  function renderTiles() {
+    var el = $('tiles'); if (!el) return;
+    var ms = state.models;
+    function best(pick, better) {
+      var out = null;
+      ms.forEach(function (m) {
+        var v = pick(m); if (v == null || isNaN(v)) return;
+        if (out == null || (better === 'lo' ? v < out.v : v > out.v)) out = { v: v, m: m };
       });
-    $('table').innerHTML = h + '</tbody></table>';
+      return out;
+    }
+    function tile(label, valueHtml, sub, cls) {
+      return '<div class="tile"><div class="t-label">' + esc(label) + '</div>' +
+        '<div class="t-value' + (cls ? ' ' + cls : '') + '">' + valueHtml + '</div>' +
+        '<div class="t-sub">' + esc(sub) + '</div></div>';
+    }
+    var pk = best(function (m) { return m.decode ? m.decode.short : null; }, 'hi');
+    var tt = best(function (m) { return m.ttft16k; }, 'lo');
+    var tc = best(function (m) { return m.tool ? m.tool[0] / m.tool[1] : null; }, 'hi');
+    var probeRows = ms.filter(function (m) { return m.probe; });
+    var ca = null;
+    probeRows.forEach(function (m) { var r = m.probe[0] / m.probe[1]; if (ca == null || r > ca.r) ca = { r: r, m: m }; });
+    var caTies = ca ? probeRows.filter(function (m) { return Math.abs(m.probe[0] / m.probe[1] - ca.r) < 1e-9; }) : [];
+
+    var out = [];
+    out.push(tile('Peak decode', pk ? fmt(pk.v) + '<span class="t-unit">tok/s</span>' : '—', pk ? pk.m.label : '', ''));
+    out.push(tile('Fastest TTFT 16k', tt ? tt.v.toFixed(2) + '<span class="t-unit">s</span>' : '—', tt ? tt.m.label : '', ''));
+    if (ca) out.push(tile('Top code accuracy', ca.m.probe[0] + ' <span class="t-unit">/ ' + ca.m.probe[1] + '</span>',
+      caTies.length > 1 ? caTies.length + '-way tie' : ca.m.label, 'is-best'));
+    else out.push(tile('Top code accuracy', 'n/a', 'not scored in this sweep', ''));
+    out.push(tile('Top tool-calling', tc ? tc.m.tool[0] + ' <span class="t-unit">/ ' + tc.m.tool[1] + '</span>' : '—',
+      tc ? tc.m.label : '', ''));
+    el.innerHTML = out.join('');
+  }
+
+  // ---- dense benchmark table ----
+  var TCOLS = [
+    { k: 'decode.short', g: 'Decode (tok/s)', h: 'Short', get: function (m) { return m.decode ? m.decode.short : null; }, better: 'hi', bar: true },
+    { k: 'decode.mid', g: 'Decode (tok/s)', h: '4k', get: function (m) { return m.decode ? m.decode.mid : null; }, better: 'hi', bar: true },
+    { k: 'decode.long', g: 'Decode (tok/s)', h: '16k', get: function (m) { return m.decode ? m.decode.long : null; }, better: 'hi', bar: true },
+    { k: 'conc', g: 'Conc', h: '4-way', get: function (m) { return m.conc; }, better: 'hi', bar: true, edge: true },
+    { k: 'ttft16k', g: 'Latency', h: 'TTFT 16k (s)', get: function (m) { return m.ttft16k; }, better: 'lo', fmt: function (v) { return v.toFixed(2); }, edge: true },
+    { k: 'vram', g: 'Hardware', h: 'VRAM/card', get: function (m) { return m.vram; }, better: 'lo', fmt: function (v) { return fmt(v); }, edge: true },
+    { k: 'watts', g: 'Hardware', h: 'Power (W)', get: function (m) { return m.watts; }, better: 'lo', fmt: function (v) { return String(Math.round(v)); } },
+    { k: 'probe', g: 'Quality', h: 'Code /39', frac: true, get: function (m) { return m.probe; }, better: 'hi', bar: true, edge: true },
+    { k: 'coding', g: 'Quality', h: 'Coding /12', frac: true, get: function (m) { return m.coding; }, better: 'hi', bar: true },
+    { k: 'tool', g: 'Quality', h: 'Tool /147', frac: true, get: function (m) { return m.tool; }, better: 'hi', bar: true }
+  ];
+  function colByKey(k) { for (var i = 0; i < TCOLS.length; i++) if (TCOLS[i].k === k) return TCOLS[i]; return null; }
+  function tval(col, m) {
+    var v = col.get(m); if (v == null) return null;
+    if (col.frac) return v[1] > 0 ? v[0] / v[1] : null;
+    return (typeof v === 'number' && !isNaN(v)) ? v : null;
+  }
+
+  function renderBenchTable() {
+    var el = $('benchtable'); if (!el) return;
+    var q = state.tfilter.toLowerCase();
+    var rows = state.models.filter(function (m) {
+      return !q || (m.label + ' ' + (m.quant || '') + ' ' + (m.role || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    // per-column scale (bar max) and best value
+    var colMax = {}, colBest = {};
+    TCOLS.forEach(function (c) {
+      var vs = rows.map(function (m) { return tval(c, m); }).filter(function (v) { return v != null; });
+      colMax[c.k] = vs.length ? Math.max.apply(null, vs) : 0;
+      colBest[c.k] = vs.length ? (c.better === 'lo' ? Math.min.apply(null, vs) : Math.max.apply(null, vs)) : null;
+    });
+    // sort
+    var sc = colByKey(state.tsort.key), dir = state.tsort.dir;
+    rows.sort(function (a, b) {
+      if (!sc) return a.label.localeCompare(b.label);
+      var va = tval(sc, a), vb = tval(sc, b);
+      if (va == null && vb == null) return a.label.localeCompare(b.label);
+      if (va == null) return 1; if (vb == null) return -1;
+      return dir === 'asc' ? va - vb : vb - va;
+    });
+
+    // group header row
+    var groups = [];
+    TCOLS.forEach(function (c) {
+      var last = groups[groups.length - 1];
+      if (last && last.g === c.g) last.n++; else groups.push({ g: c.g, n: 1 });
+    });
+    var h = '<table class="bench"><caption class="sr-only">Benchmark figures</caption><thead>';
+    h += '<tr class="grp"><th class="col-model" rowspan="2" scope="col">Model</th>';
+    groups.forEach(function (gr, i) { h += '<th class="grp' + (i > 0 ? ' grp-edge' : '') + '" colspan="' + gr.n + '" scope="colgroup">' + esc(gr.g) + '</th>'; });
+    h += '</tr><tr class="sub">';
+    TCOLS.forEach(function (c) {
+      var on = state.tsort.key === c.k;
+      var arrow = on ? '<span class="arrow">' + (dir === 'asc' ? '▲' : '▼') + '</span>' : '';
+      h += '<th class="sortable' + (c.edge ? ' grp-edge' : '') + (on ? ' sorted' : '') + '" data-key="' + c.k +
+        '" scope="col" role="button" tabindex="0" aria-sort="' + (on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none') +
+        '">' + esc(c.h) + arrow + '</th>';
+    });
+    h += '</tr></thead><tbody>';
+
+    rows.forEach(function (m) {
+      h += '<tr' + (m.default ? ' class="is-default"' : '') + '>';
+      var sub = [m.quant, m.role].filter(Boolean).join(' · ');
+      h += '<td class="col-model"><span class="m-name">' + esc(m.label) + '</span>' +
+        (sub ? '<span class="m-sub">' + esc(sub) + '</span>' : '') + '</td>';
+      TCOLS.forEach(function (c) {
+        var raw = c.get(m), v = tval(c, m);
+        var edge = c.edge ? ' grp-edge' : '';
+        if (v == null) { h += '<td class="na' + edge + '">' + (c.frac ? 'n/a' : '—') + '</td>'; return; }
+        var isBest = colBest[c.k] != null && Math.abs(v - colBest[c.k]) < (c.frac ? 1e-9 : 0.05);
+        var disp, den = '';
+        if (c.frac) { disp = String(raw[0]); den = '<span class="den">/ ' + raw[1] + '</span>'; }
+        else disp = c.fmt ? c.fmt(raw) : fmt(raw);
+        var bar = '';
+        if (c.bar) {
+          var pct = c.frac ? v * 100 : (colMax[c.k] > 0 ? v / colMax[c.k] * 100 : 0);
+          pct = Math.max(0, Math.min(100, pct));
+          bar = '<div class="mb"><span style="width:' + pct.toFixed(1) + '%"></span></div>';
+        }
+        h += '<td class="' + edge.trim() + '"><span class="cellv">' +
+          (isBest ? '<i class="best-dot" title="best in column"></i>' : '') + esc(disp) + den + '</span>' + bar + '</td>';
+      });
+      h += '</tr>';
+    });
+    el.innerHTML = h + '</tbody></table>';
+    var meta = $('table-meta');
+    if (meta) meta.textContent = rows.length + ' model' + (rows.length === 1 ? '' : 's') +
+      (state.ours && state.ours.engine ? ' · ' + state.ours.engine.split('(')[0].trim() : '');
+    el.querySelectorAll('th.sortable').forEach(function (th) {
+      var go = function () {
+        var k = th.getAttribute('data-key'), c = colByKey(k);
+        if (state.tsort.key === k) state.tsort.dir = state.tsort.dir === 'asc' ? 'desc' : 'asc';
+        else { state.tsort.key = k; state.tsort.dir = c && c.better === 'lo' ? 'asc' : 'desc'; }
+        renderBenchTable();
+      };
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   }
 
   function renderAll() {
     $('ctx-long-label').textContent = state.longName;
+    renderTiles();
+    renderBenchTable();
     renderRank();
     scatter($('scatter'), state.models);
     renderConc();
     renderWatt();
     renderStudies();
-    renderTable();
   }
 
   // ------------------------------------------------------------ CSV (bench.py results.csv)
@@ -408,13 +542,18 @@
 
   function applyDataset(data) {
     state.ours = data;
-    var meta = $('meta');
-    if (meta) {
-      meta.innerHTML = esc(data.hardware || '') + (data.engine ? ', ' + esc(data.engine) : '') +
-        (data.date ? ', ' + esc(data.date) : '') + ', ' + (data.runs || 3) + ' runs per figure (medians). ' +
-        '<a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> &middot; ' +
-        '<a href="https://github.com/houtini-ai/vllm-bench">The repo</a>';
-    }
+    var engShort = (data.engine || '').split('(')[0].trim();
+    var badge = $('hwbadge');
+    if (badge) badge.textContent = '2× RTX 4090 48GB (MOD) · 96GB' + (engShort ? ' · ' + engShort : '');
+    var rd = $('run-date');
+    if (rd) rd.textContent = data.date ? 'RUN ' + data.date : '';
+    var method = $('method');
+    if (method) method.textContent = [
+      data.hardware || '',
+      data.engine || '',
+      (data.runs || 3) + ' runs, concurrency ' + (data.concurrency || 4),
+      'quality gates: code-accuracy /39 (execution-scored), coding /12, tool-calling /147'
+    ].filter(Boolean).join(' · ');
     useOurs();
   }
 
@@ -442,8 +581,33 @@
     $('filter').addEventListener('input', function (e) { state.filter = e.target.value; renderRank(); });
     $('csv').addEventListener('change', function (e) { if (e.target.files[0]) loadFile(e.target.files[0]); });
     $('reset').addEventListener('click', function () { $('csv').value = ''; useOurs(); });
-    var ds = $('dataset');
-    if (ds) ds.addEventListener('change', function (e) { loadDataset(e.target.value); });
+
+    // dataset segmented control
+    var seg = $('dataset-seg');
+    if (seg) seg.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.classList.contains('seg-on')) return;
+        seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('seg-on'); x.setAttribute('aria-selected', 'false'); });
+        b.classList.add('seg-on'); b.setAttribute('aria-selected', 'true');
+        state.tsort = { key: 'decode.short', dir: 'desc' };   // reset table sort per sweep
+        loadDataset(b.getAttribute('data-file'));
+      });
+    });
+
+    // dense-table filter
+    var tf = $('tfilter');
+    if (tf) tf.addEventListener('input', function (e) { state.tfilter = e.target.value; renderBenchTable(); });
+
+    // theme toggle (persisted); charts re-read the palette on toggle
+    var themeBtn = $('theme');
+    try { var saved = localStorage.getItem('vb-theme'); if (saved) document.documentElement.setAttribute('data-theme', saved); } catch (e) {}
+    if (themeBtn) themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('vb-theme', next); } catch (e) {}
+      renderAll();
+    });
+
     var last = 0, timer = null;
     window.addEventListener('resize', function () {
       var w = document.documentElement.clientWidth;
@@ -455,5 +619,6 @@
   }
 
   wire();
-  loadDataset($('dataset') ? $('dataset').value : 'sweep-2026-09.json');
+  var seg0 = document.querySelector('#dataset-seg button.seg-on');
+  loadDataset(seg0 ? seg0.getAttribute('data-file') : 'sweep-2026-12.json');
 })();

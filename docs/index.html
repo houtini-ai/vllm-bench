@@ -1,41 +1,54 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vllm-bench results explorer</title>
-<meta name="description" content="Interactive results from vllm-bench: decode speed, quality gates, concurrency and power for open-weight models on vLLM.">
-<meta name="color-scheme" content="dark">
+<title>vllm-bench — local LLM performance report</title>
+<meta name="description" content="Interactive benchmark report for open-weight models served by vLLM on dual RTX 4090s: decode speed, quality gates, code accuracy, concurrency and power.">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <img src="logo.svg" alt="" width="56" height="56">
-    <div>
-      <h1>vllm-bench results explorer</h1>
-      <p>Our benchmark of open-weight models served by vLLM, one protocol for every model.</p>
+
+  <header class="report-bar">
+    <div class="rb-left">
+      <span class="wordmark">vllm-bench</span>
+      <span class="rb-sep" aria-hidden="true"></span>
+      <span class="hw-badge mono" id="hwbadge">2× RTX 4090 48GB (MOD) · 96GB · vLLM 0.26.0</span>
+    </div>
+    <div class="rb-right">
+      <div class="segmented" id="dataset-seg" role="tablist" aria-label="Benchmark sweep">
+        <button type="button" role="tab" class="seg-on" data-file="sweep-2026-12.json">2026-12 Coding</button>
+        <button type="button" role="tab" data-file="sweep-2026-09.json">2026-09 Fleet</button>
+      </div>
+      <span class="run-date mono" id="run-date"></span>
+      <button type="button" class="theme-toggle" id="theme" aria-label="Toggle dark and light mode" title="Toggle theme">◐</button>
     </div>
   </header>
-  <p class="meta" id="meta">Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card, vLLM 0.26.0, three runs per figure (medians).
+
+  <p class="tagline">Open-weight models served by vLLM — one protocol for every model.
     <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
     <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
 
-  <div class="load">
-    <label class="dataset" for="dataset">Dataset</label>
-    <select id="dataset">
-      <option value="sweep-2026-12.json">Coding bake-off — Dec 2026</option>
-      <option value="sweep-2026-09.json">Full fleet — Sep 2026</option>
-    </select>
-    <label class="file" for="csv">Load your own results.csv</label>
-    <input type="file" id="csv" accept=".csv,text/csv">
-    <button type="button" id="reset" hidden>Back to our data</button>
-    <p class="note">Read in your browser with FileReader. Nothing is uploaded. Any results.csv written by <code>bench.py</code> works; extraction, coding and tool_eval columns are optional.</p>
-    <p class="status" id="status" role="status" aria-live="polite"></p>
-  </div>
+  <section class="tiles" id="tiles" aria-label="Headline figures"></section>
 
   <main>
+    <section class="chart panel-table" aria-labelledby="h-table">
+      <h2 id="h-table" class="sr-only">Benchmark table</h2>
+      <div class="table-utility">
+        <span class="tu-meta mono" id="table-meta"></span>
+        <span class="tu-spacer"></span>
+        <span class="legend-note"><i class="best-dot"></i>best in column</span>
+        <input type="search" id="tfilter" placeholder="Filter model or quant…" autocomplete="off" aria-label="Filter the table">
+      </div>
+      <div class="tablewrap" id="benchtable"></div>
+    </section>
+
     <section class="chart" aria-labelledby="h-rank">
       <h2 id="h-rank">Decode speed</h2>
       <p class="sub">Single-stream decode, tok/s. Whiskers show the lowest and highest of the runs where we kept them; otherwise the run-to-run spread is printed.</p>
@@ -103,13 +116,19 @@
       <div class="plot" id="layout"></div>
     </section>
 
-    <details class="table">
-      <summary>All figures as a table</summary>
-      <div class="tablewrap" id="table"></div>
+    <details class="csvload">
+      <summary>Load your own results.csv</summary>
+      <div class="load">
+        <input type="file" id="csv" accept=".csv,text/csv">
+        <button type="button" id="reset" hidden>Back to our data</button>
+        <p class="note">Read in your browser with FileReader. Nothing is uploaded. Any results.csv written by <code>bench.py</code> works; extraction, coding and tool_eval columns are optional.</p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
     </details>
   </main>
 
   <footer>
+    <p class="method mono" id="method"></p>
     vllm-bench is MIT licensed. Built by Richard Baxter at <a href="https://houtini.com/">Houtini</a>.
   </footer>
 </div>
