@@ -214,7 +214,15 @@
     147
    ],
    "toolNote": "t=1.15 lane 131/147",
-   "role": "biggest that fits, TP2"
+   "role": "biggest that fits, TP2",
+   "probe2": [
+    89,
+    96
+   ],
+   "probe2hard": [
+    56,
+    57
+   ]
   },
   {
    "label": "Nemotron-3.5-Super-VL-120B-A12B",
@@ -249,7 +257,15 @@
     147
    ],
    "toolNote": "t=1.15 lane 95/147; vLLM 0.34.0",
-   "role": "hybrid Mamba-Transformer VL"
+   "role": "hybrid Mamba-Transformer VL",
+   "probe2": [
+    96,
+    96
+   ],
+   "probe2hard": [
+    57,
+    57
+   ]
   },
   {
    "label": "Qwen4-35B-A3B",
