@@ -1,7 +1,7 @@
 {
  "title": "vllm-bench December 2026 coding bake-off",
  "hardware": "Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card",
- "engine": "vLLM 0.26.0 (frontier models on 0.34.0)",
+ "engine": "vLLM 0.26.0 (frontier models on 0.34.0); Qwen4 on the day-0 nightly",
  "date": "2026-12-05",
  "runs": 3,
  "concurrency": 4,
@@ -44,7 +44,15 @@
     147
    ],
    "toolNote": "t=1.15 lane 122/147",
-   "role": "incumbent daily driver"
+   "role": "incumbent daily driver",
+   "probe2": [
+    94,
+    96
+   ],
+   "probe2hard": [
+    55,
+    57
+   ]
   },
   {
    "label": "Qwen3-Coder-30B-A3B",
@@ -79,7 +87,15 @@
     147
    ],
    "toolNote": "t=1.15 lane 115/147",
-   "role": "dedicated small coder"
+   "role": "dedicated small coder",
+   "probe2": [
+    96,
+    96
+   ],
+   "probe2hard": [
+    57,
+    57
+   ]
   },
   {
    "label": "Qwen3.6-35B-A3B",
@@ -114,7 +130,15 @@
     147
    ],
    "toolNote": "t=1.15 lane 118/147",
-   "role": "MoE general/coder"
+   "role": "MoE general/coder",
+   "probe2": [
+    95,
+    96
+   ],
+   "probe2hard": [
+    56,
+    57
+   ]
   },
   {
    "label": "Qwen3-Coder-Next-80B-A3B",
@@ -147,6 +171,14 @@
    ],
    "toolNote": "t=1.15 lane 118/147",
    "role": "80B hybrid coder, TP2",
+   "probe2": [
+    95,
+    96
+   ],
+   "probe2hard": [
+    56,
+    57
+   ],
    "default": true
   },
   {
@@ -218,12 +250,38 @@
    ],
    "toolNote": "t=1.15 lane 95/147; vLLM 0.34.0",
    "role": "hybrid Mamba-Transformer VL"
+  },
+  {
+   "label": "Qwen4-35B-A3B",
+   "quant": "FP8",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": null,
+    "mid": null,
+    "long": null
+   },
+   "conc": null,
+   "ttft16k": null,
+   "prefill16k": null,
+   "watts": null,
+   "vram": 18.6,
+   "spread": null,
+   "extraction": null,
+   "coding": null,
+   "probe": null,
+   "tool": null,
+   "toolNote": "vLLM day-0 nightly; boots with --no-enable-extensible-kv-cache + --kv-cache-memory-bytes (WSL2 VMM fix). Accuracy-only row.",
+   "role": "newest Qwen (3B-active MoE)",
+   "probe2": [
+    95,
+    96
+   ],
+   "probe2hard": [
+    56,
+    57
+   ]
   }
  ],
- "failed": [
-  {
-   "label": "Qwen4-35B-A3B-FP8",
-   "error": "attempted on the vllm/vllm-openai:qwen4 day-0 engine (TP2, TRC): weights load (24.7/22.9 GB) but the engine OOMs at dynamic KV allocation (extend_kv_cache -> 'GPU driver error 2: out of memory') on every lever tried (util 0.92/0.85, enforce-eager, CuMem allocator off). A WSL2 CUDA-VMM wall on the newer engine; needs investigation, not a flag. 35B/3B-active anyway, so cannot beat the 39/39 probe ceiling the Leg-A coders already hit."
-  }
- ]
+ "failed": []
 }

@@ -308,15 +308,17 @@
     var pk = best(function (m) { return m.decode ? m.decode.short : null; }, 'hi');
     var tt = best(function (m) { return m.ttft16k; }, 'lo');
     var tc = best(function (m) { return m.tool ? m.tool[0] / m.tool[1] : null; }, 'hi');
-    var probeRows = ms.filter(function (m) { return m.probe; });
+    // prefer the un-saturated v2 (/96); fall back to v1 (/39) only if no model has v2
+    var accKey = ms.some(function (m) { return m.probe2; }) ? 'probe2' : 'probe';
+    var probeRows = ms.filter(function (m) { return m[accKey]; });
     var ca = null;
-    probeRows.forEach(function (m) { var r = m.probe[0] / m.probe[1]; if (ca == null || r > ca.r) ca = { r: r, m: m }; });
-    var caTies = ca ? probeRows.filter(function (m) { return Math.abs(m.probe[0] / m.probe[1] - ca.r) < 1e-9; }) : [];
+    probeRows.forEach(function (m) { var r = m[accKey][0] / m[accKey][1]; if (ca == null || r > ca.r) ca = { r: r, m: m }; });
+    var caTies = ca ? probeRows.filter(function (m) { return Math.abs(m[accKey][0] / m[accKey][1] - ca.r) < 1e-9; }) : [];
 
     var out = [];
     out.push(tile('Peak decode', pk ? fmt(pk.v) + '<span class="t-unit">tok/s</span>' : '—', pk ? pk.m.label : '', ''));
     out.push(tile('Fastest TTFT 16k', tt ? tt.v.toFixed(2) + '<span class="t-unit">s</span>' : '—', tt ? tt.m.label : '', ''));
-    if (ca) out.push(tile('Top code accuracy', ca.m.probe[0] + ' <span class="t-unit">/ ' + ca.m.probe[1] + '</span>',
+    if (ca) out.push(tile('Top code accuracy', ca.m[accKey][0] + ' <span class="t-unit">/ ' + ca.m[accKey][1] + '</span>',
       caTies.length > 1 ? caTies.length + '-way tie' : ca.m.label, 'is-best'));
     else out.push(tile('Top code accuracy', 'n/a', 'not scored in this sweep', ''));
     out.push(tile('Top tool-calling', tc ? tc.m.tool[0] + ' <span class="t-unit">/ ' + tc.m.tool[1] + '</span>' : '—',
@@ -333,7 +335,8 @@
     { k: 'ttft16k', g: 'Latency', h: 'TTFT 16k (s)', get: function (m) { return m.ttft16k; }, better: 'lo', fmt: function (v) { return v.toFixed(2); }, edge: true },
     { k: 'vram', g: 'Hardware', h: 'VRAM/card', get: function (m) { return m.vram; }, better: 'lo', fmt: function (v) { return fmt(v); }, edge: true },
     { k: 'watts', g: 'Hardware', h: 'Power (W)', get: function (m) { return m.watts; }, better: 'lo', fmt: function (v) { return String(Math.round(v)); } },
-    { k: 'probe', g: 'Quality', h: 'Code /39', frac: true, get: function (m) { return m.probe; }, better: 'hi', bar: true, edge: true },
+    { k: 'probe2', g: 'Quality', h: 'Code /96', frac: true, get: function (m) { return m.probe2; }, better: 'hi', bar: true, edge: true },
+    { k: 'probe', g: 'Quality', h: 'Code /39 (v1)', frac: true, get: function (m) { return m.probe; }, better: 'hi', bar: true },
     { k: 'coding', g: 'Quality', h: 'Coding /12', frac: true, get: function (m) { return m.coding; }, better: 'hi', bar: true },
     { k: 'tool', g: 'Quality', h: 'Tool /147', frac: true, get: function (m) { return m.tool; }, better: 'hi', bar: true }
   ];
@@ -552,7 +555,7 @@
       data.hardware || '',
       data.engine || '',
       (data.runs || 3) + ' runs, concurrency ' + (data.concurrency || 4),
-      'quality gates: code-accuracy /39 (execution-scored), coding /12, tool-calling /147'
+      'code accuracy: v2 /96 (execution-scored, un-saturated) — the /39 v1 saturated at the top; tool-calling /147'
     ].filter(Boolean).join(' · ');
     useOurs();
   }
