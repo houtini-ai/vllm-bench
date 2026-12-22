@@ -160,6 +160,15 @@ preset, model, gpus, image, date, runs, decode_ctx0, decode_ctx4k, decode_ctx16k
 
 Seven models, scored on speed, code accuracy (/96, by running the code) and tool-calling (/147). The table, charts and launch commands are in the [results explorer](https://houtini-ai.github.io/vllm-bench/); the data is in [`docs/data/sweep-2026-12.json`](docs/data/sweep-2026-12.json).
 
+**Bigger coding jobs (22 Dec 2026).** Four of the models also did three real multi-file changes from our own repos, three tries each, scored with tests they never saw. The explorer has the results for each job.
+
+| Model | Hidden tests passed | Jobs fully done | Tries that broke an existing test | Minutes a try |
+|---|---|---|---|---|
+| Qwen4-35B-A3B | 95% | 6 of 9 | 0 of 9 | 3 to 22 |
+| Qwen3.6-35B-A3B | 84% | 3 of 9 | 3 of 9 | 4 to 40 |
+| Qwen3-Coder-Next-80B-A3B | 76% | 1 of 9 | 2 of 9 | 3 to 41 |
+| Qwen3-Coder-30B-A3B | 50% | 0 of 9 | 3 of 9 | 1 to 5 |
+
 ### September 2026, two RTX 4090 48GB
 
 Two modded RTX 4090 48GB cards (Ada, 96GB total), 330 W power limit per card, vLLM 0.26.0 pinned, measured 26 Sep 2026. Every figure is the median of three runs under the protocol above.

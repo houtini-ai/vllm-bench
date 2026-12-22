@@ -49,6 +49,20 @@
       <div class="tablewrap" id="benchtable"></div>
     </section>
 
+    <section class="chart" id="sec-bigjobs" aria-labelledby="h-bigjobs" hidden>
+      <h2 id="h-bigjobs">Bigger coding jobs <span class="ours" hidden>Our data</span></h2>
+      <p class="sub">The code tests in the table above are small functions, and nearly every model gets nearly all of them right. So we gave
+        four models three real changes from our own repos, each across several files. Each model got a written brief
+        and could read files, edit them and run the tests. We then scored the work with tests it never saw. Three tries per job.</p>
+      <div class="tablewrap" id="bigjobs"></div>
+      <p class="foot">The job columns show hidden tests passed on each try. A job counts as fully done when every hidden test passes and no existing
+        test breaks. Every model had the same limits: 120 steps and 45 minutes a try, with three tries running at once.
+        Qwen4 used all 120 steps on every ai-detect try. Two of Qwen3.6-35B's three breakages were one changed
+        date wording. We re-ran two of its tries because our test program had stopped them early.</p>
+      <p class="foot"><strong>What we do with this:</strong> Coder-30B for small, clear jobs, because it is quick and
+        needs one card. Qwen4 for bigger ones. It's three jobs and three tries, so treat the middle two as close.</p>
+    </section>
+
     <section class="chart" aria-labelledby="h-rank">
       <h2 id="h-rank">Decode speed</h2>
       <p class="sub">Single-stream decode, tok/s. Whiskers show the lowest and highest of the runs where we kept them; otherwise the run-to-run spread is printed.</p>

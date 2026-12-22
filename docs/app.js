@@ -432,6 +432,31 @@
   // ------------------------------------------------------------ Reproduce: copy-paste vLLM settings
   // One card per model that ships a `launch` block in the dataset: the exact `vllm serve` line we
   // ran, its env vars and engine, and a Copy button that yields a ready-to-paste shell snippet.
+  // Bigger coding jobs: our own data only, and only in sweeps that carry it.
+  function renderBigJobs() {
+    var b = state.ours && state.ours.bigjobs;
+    $('sec-bigjobs').hidden = !b;
+    if (!b) return;
+    var h = '<table class="bench"><thead><tr class="sub"><th class="col-model" scope="col">Model</th>' +
+      '<th scope="col">Hidden tests passed</th><th scope="col">Jobs fully done</th><th scope="col">Broke a test</th>' +
+      '<th scope="col">Minutes a try</th>';
+    b.tasks.forEach(function (t, i) {
+      h += '<th scope="col"' + (i ? '' : ' class="grp-edge"') + '><a href="' + esc(t.url) + '">' + esc(t.label) + '</a> /' + t.of + '</th>';
+    });
+    h += '</tr></thead><tbody>';
+    var top = Math.max.apply(null, b.models.map(function (m) { return m.share; }));
+    b.models.forEach(function (m) {
+      h += '<tr><td class="col-model"><span class="m-name">' + esc(m.label) + '</span></td>' +
+        '<td><span class="cellv">' + (m.share === top ? '<i class="best-dot"></i>' : '') + m.share + '%</span>' +
+        '<div class="mb"><span style="width:' + m.share + '%"></span></div></td>' +
+        '<td>' + m.solved + ' of ' + m.tries + '</td><td>' + m.broke + ' of ' + m.tries + '</td>' +
+        '<td>' + m.minutes[0] + ' to ' + m.minutes[1] + '</td>';
+      b.tasks.forEach(function (t, i) { h += '<td' + (i ? '' : ' class="grp-edge"') + '>' + m.got[t.key].join(', ') + '</td>'; });
+      h += '</tr>';
+    });
+    $('bigjobs').innerHTML = h + '</tbody></table>';
+  }
+
   function reproSnippet(L) {
     var lines = [];
     if (L.engine) lines.push('# engine image: ' + L.engine);
@@ -488,6 +513,7 @@
     $('ctx-long-label').textContent = state.longName;
     renderTiles();
     renderBenchTable();
+    renderBigJobs();
     renderRank();
     scatter($('scatter'), state.models);
     renderConc();

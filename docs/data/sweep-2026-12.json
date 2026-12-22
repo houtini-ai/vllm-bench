@@ -114,7 +114,7 @@
      "VLLM_USE_V2_MODEL_RUNNER=0"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit --served-model-name qwen3-coder-30b --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
-    "note": "Default coder: the fastest here, full marks on the code test, and it needs only one card. Runs at the model's full 262,144-token context."
+    "note": "Default coder: the fastest here, full marks on the code test, and it needs only one card. For bigger jobs across several files we load Qwen4 instead. Runs at the model's full 262,144-token context."
    },
    "default": true
   },
@@ -370,5 +370,145 @@
    }
   }
  ],
- "failed": []
+ "failed": [],
+ "bigjobs": {
+  "date": "2026-12-22",
+  "models": [
+   {
+    "label": "Qwen4-35B-A3B",
+    "got": {
+     "amazon": [
+      9,
+      9,
+      9
+     ],
+     "houtini": [
+      7,
+      7,
+      7
+     ],
+     "aidetect": [
+      26,
+      19,
+      27
+     ]
+    },
+    "share": 95,
+    "solved": 6,
+    "broke": 0,
+    "tries": 9,
+    "minutes": [
+     3,
+     22
+    ]
+   },
+   {
+    "label": "Qwen3.6-35B-A3B",
+    "got": {
+     "amazon": [
+      9,
+      9,
+      9
+     ],
+     "houtini": [
+      7,
+      6,
+      7
+     ],
+     "aidetect": [
+      23,
+      23,
+      1
+     ]
+    },
+    "share": 84,
+    "solved": 3,
+    "broke": 3,
+    "tries": 9,
+    "minutes": [
+     4,
+     40
+    ]
+   },
+   {
+    "label": "Qwen3-Coder-Next-80B-A3B",
+    "got": {
+     "amazon": [
+      8,
+      8,
+      6
+     ],
+     "houtini": [
+      6,
+      3,
+      7
+     ],
+     "aidetect": [
+      15,
+      20,
+      24
+     ]
+    },
+    "share": 76,
+    "solved": 1,
+    "broke": 2,
+    "tries": 9,
+    "minutes": [
+     3,
+     41
+    ]
+   },
+   {
+    "label": "Qwen3-Coder-30B-A3B",
+    "got": {
+     "amazon": [
+      8,
+      5,
+      4
+     ],
+     "houtini": [
+      3,
+      3,
+      2
+     ],
+     "aidetect": [
+      13,
+      11,
+      17
+     ]
+    },
+    "share": 50,
+    "solved": 0,
+    "broke": 3,
+    "tries": 9,
+    "minutes": [
+     1,
+     5
+    ]
+   }
+  ],
+  "tasks": [
+   {
+    "key": "amazon",
+    "label": "amazon-creators-mcp",
+    "lang": "TypeScript",
+    "url": "https://github.com/houtini-ai/amazon-creators-mcp/commit/30b8143",
+    "of": 9
+   },
+   {
+    "key": "houtini",
+    "label": "houtini-lm",
+    "lang": "TypeScript",
+    "url": "https://github.com/houtini-ai/houtini-lm/commit/a64baa6",
+    "of": 7
+   },
+   {
+    "key": "aidetect",
+    "label": "ai-detect",
+    "lang": "Python",
+    "url": "https://github.com/houtini-ai/ai-detect/commit/3821b78",
+    "of": 28
+   }
+  ]
+ }
 }
