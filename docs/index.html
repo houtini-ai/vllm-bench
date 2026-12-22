@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vllm-bench — local LLM performance report</title>
+<title>vllm-bench: local LLM performance report</title>
 <meta name="description" content="Interactive benchmark report for open-weight models served by vLLM on dual RTX 4090s: decode speed, quality gates, code accuracy, concurrency and power.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -31,7 +31,7 @@
     </div>
   </header>
 
-  <p class="tagline">Open-weight models served by vLLM — one protocol for every model.
+  <p class="tagline">Open-weight models served by vLLM, one protocol for every model.
     <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
     <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
 
@@ -118,9 +118,11 @@
 
     <section class="chart" id="sec-repro" aria-labelledby="h-repro">
       <h2 id="h-repro">Reproduce: vLLM launch settings</h2>
-      <p class="sub">The exact command behind each row — served model name, KV dtype, tensor-parallel size,
-        parsers and the batching flags. Copy gives you a ready-to-paste shell snippet with the env vars.
-        The four production models run on the pinned engine; the frontier rows note their off-pin image.</p>
+      <p class="sub">The settings we serve each model with. Copy gives you a shell snippet with the environment variables.
+        The 0.26.0 and 0.34.0 speed rows were measured at a shorter 32,768-token context with thinking turned off, so your VRAM and
+        speed can differ a little. Each card names its engine where it isn't vLLM 0.26.0.</p>
+      <p class="sub"><strong>If the GPU also drives your monitor, leave it more room.</strong> On our Windows PC, Coder-30B
+        at <code>--gpu-memory-utilization 0.96</code> on the monitor's card stopped answering in 6 of 10 daytime loads. At 0.85 and 0.92 that happened in none of 15. We use 0.85 on that card where the model fits.</p>
       <div class="repro" id="repro"></div>
     </section>
 

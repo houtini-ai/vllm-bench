@@ -420,12 +420,17 @@ def build_docker_cmd(preset: dict[str, Any], defaults: dict[str, Any]) -> tuple[
         env[str(key)] = str(value)
     for key, value in (preset.get("env") or {}).items():
         env[str(key)] = str(value)
+    # An empty string removes a variable: engines after 0.26 refuse to start with VLLM_USE_V2_MODEL_RUNNER set at all.
+    env = {k: v for k, v in env.items() if v != ""}
 
     cmd = [
         "docker", "run", "-d",
         "--name", container,
         "--gpus", "all",
     ]
+    if "," in gpus:
+        # Tensor-parallel workers share memory through /dev/shm, and Docker's 64 MB default is too small.
+        cmd += ["--ipc=host"]
     for key, value in env.items():
         cmd += ["-e", f"{key}={value}"]
     cmd += ["-p", f"{bind}:{port}:8000"]

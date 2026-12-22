@@ -13,6 +13,8 @@ gpu_memory_utilization = 0.92
 kv_cache_dtype = "fp8"
 common_args = ["--enable-prefix-caching", "--max-num-batched-tokens", "8192", "--max-num-seqs", "16"]
 
+# vLLM newer than 0.26 refuses to start with VLLM_USE_V2_MODEL_RUNNER set. Remove it with an empty string:
+#   env = { VLLM_USE_V2_MODEL_RUNNER = "" }   (inside the [[preset]])
 # [defaults.env]                    # extra container environment variables, if you need them
 # HF_TOKEN = "..."                  # only for gated models; never commit a real token
 

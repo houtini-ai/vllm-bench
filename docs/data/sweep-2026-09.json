@@ -1,6 +1,6 @@
 {
  "title": "vllm-bench September 2026 sweep",
- "hardware": "Two modded RTX 4090D 48GB (Ada, 96GB total), 330 W per card",
+ "hardware": "Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card",
  "engine": "vLLM 0.26.0",
  "date": "2026-09-26",
  "runs": 3,

@@ -416,7 +416,7 @@
     el.innerHTML = h + '</tbody></table>';
     var meta = $('table-meta');
     if (meta) meta.textContent = rows.length + ' model' + (rows.length === 1 ? '' : 's') +
-      (state.ours && state.ours.engine ? ' · ' + state.ours.engine.split('(')[0].trim() : '');
+      (state.ours && state.ours.engine ? ' · ' + engineShort(state.ours.engine) : '');
     el.querySelectorAll('th.sortable').forEach(function (th) {
       var go = function () {
         var k = th.getAttribute('data-key'), c = colByKey(k);
@@ -599,9 +599,15 @@
 
   // ------------------------------------------------------------ wiring
 
+  // 'vLLM 0.26.0 (frontier models on 0.34.0); ...' -> 'vLLM 0.26.0 and newer', so the header never hides a mixed sweep
+  function engineShort(e) {
+    var first = (e || '').split('(')[0].trim();
+    return first && first !== (e || '').trim() ? first + ' and newer' : first;
+  }
+
   function applyDataset(data) {
     state.ours = data;
-    var engShort = (data.engine || '').split('(')[0].trim();
+    var engShort = engineShort(data.engine);
     var badge = $('hwbadge');
     if (badge) badge.textContent = '2× RTX 4090 48GB (MOD) · 96GB' + (engShort ? ' · ' + engShort : '');
     var rd = $('run-date');
@@ -611,7 +617,7 @@
       data.hardware || '',
       data.engine || '',
       (data.runs || 3) + ' runs, concurrency ' + (data.concurrency || 4),
-      'code accuracy: v2 /96 (execution-scored, un-saturated) — the /39 v1 saturated at the top; tool-calling /147'
+      'code accuracy is scored by running the code: /96, plus the easier /39 set most models max out; tool-calling /147'
     ].filter(Boolean).join(' · ');
     useOurs();
   }

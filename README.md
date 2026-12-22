@@ -156,9 +156,13 @@ preset, model, gpus, image, date, runs, decode_ctx0, decode_ctx4k, decode_ctx16k
 
 ## Results by model
 
-### September 2026, two RTX 4090D 48GB
+### December 2026, coding models
 
-Two modded RTX 4090D 48GB cards (Ada, 96GB total), 330 W power limit per card, vLLM 0.26.0 pinned, measured 26 Sep 2026. Every figure is the median of three runs under the protocol above.
+Seven models, scored on speed, code accuracy (/96, by running the code) and tool-calling (/147). The table, charts and launch commands are in the [results explorer](https://houtini-ai.github.io/vllm-bench/); the data is in [`docs/data/sweep-2026-12.json`](docs/data/sweep-2026-12.json).
+
+### September 2026, two RTX 4090 48GB
+
+Two modded RTX 4090 48GB cards (Ada, 96GB total), 330 W power limit per card, vLLM 0.26.0 pinned, measured 26 Sep 2026. Every figure is the median of three runs under the protocol above.
 
 Explore these results interactively, or load your own `results.csv` into the same charts, at **[houtini-ai.github.io/vllm-bench](https://houtini-ai.github.io/vllm-bench/)**. The data is in [`results/example-sweep-2026-09.csv`](results/example-sweep-2026-09.csv) and all four static charts are in [`assets/charts/`](assets/charts/).
 

@@ -119,5 +119,5 @@
 <rect x="248.0" y="589.0" width="18.0" height="14" fill="url(#g)"/>
 <line class="tick-long" x1="265.8" y1="586.0" x2="265.8" y2="606.0" stroke="#f4f4f5" stroke-width="2"/>
 <text x="274.0" y="600.0" font-size="12" fill="#f4f4f5" text-anchor="start" font-weight="normal" class="value">16.6</text>
-<text x="24.0" y="656.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="source">Source: vllm-bench, two RTX 4090D 48GB at 330 W, vLLM 0.26.0, 26 Sep 2026, median of three runs</text>
+<text x="24.0" y="656.0" font-size="11" fill="#a1a1aa" text-anchor="start" font-weight="normal" class="source">Source: vllm-bench, two RTX 4090 48GB at 330 W, vLLM 0.26.0, 26 Sep 2026, median of three runs</text>
 </svg>

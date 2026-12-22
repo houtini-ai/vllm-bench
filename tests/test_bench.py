@@ -129,6 +129,16 @@ class BenchTests(unittest.TestCase):
         self.assertIn("--gpu-memory-utilization", cmd)
         self.assertIn("vllm-bench-a-b-c", cmd)                # sanitised container name
 
+    def test_empty_env_value_removes_the_variable(self):
+        base = {"image": "img"}
+        self.assertIn("VLLM_USE_V2_MODEL_RUNNER=0", bench.build_docker_cmd({"name": "a", "model": "org/m"}, base)[0])
+        cmd = bench.build_docker_cmd({"name": "a", "model": "org/m", "env": {"VLLM_USE_V2_MODEL_RUNNER": ""}}, base)[0]
+        self.assertFalse(any("VLLM_USE_V2_MODEL_RUNNER" in c for c in cmd))
+
+    def test_shared_memory_only_for_multi_gpu(self):
+        self.assertNotIn("--ipc=host", bench.build_docker_cmd({"name": "a", "model": "org/m"}, {"image": "img"})[0])
+        self.assertIn("--ipc=host", bench.build_docker_cmd({"name": "a", "model": "org/m", "gpus": "0,1"}, {"image": "img"})[0])
+
     def test_hf_id_needs_no_models_dir(self):
         cmd = bench.build_docker_cmd({"name": "h", "model": "org/model"}, {"image": "img"})[0]
         self.assertNotIn("-v", [c for c in cmd if c == "-v" and False])  # builds without raising
