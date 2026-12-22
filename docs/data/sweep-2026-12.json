@@ -114,8 +114,9 @@
      "VLLM_USE_V2_MODEL_RUNNER=0"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit --served-model-name qwen3-coder-30b --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
-    "note": "One card, at the model's full 262,144-token context."
-   }
+    "note": "Default coder: the fastest here, full marks on the code test, and it needs only one card. Runs at the model's full 262,144-token context."
+   },
+   "default": true
   },
   {
    "label": "Qwen3.6-35B-A3B",
@@ -218,9 +219,8 @@
      "NCCL_P2P_DISABLE=1"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-Next-AWQ-8bit --served-model-name coder-next --max-model-len 196608 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 2 --enable-auto-tool-choice --tool-call-parser qwen3_xml --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --disable-custom-all-reduce",
-    "note": "Default coder. Do not add a reasoning parser: this model has no thinking mode, and with one set answers can come back with an empty content field. An earlier version of this page had that mistake. The second card is on a PCIe x4 link, so NCCL P2P and custom all-reduce are off."
-   },
-   "default": true
+    "note": "Do not add a reasoning parser: this model has no thinking mode, and with one set answers can come back with an empty content field. An earlier version of this page had that mistake. The second card is on a PCIe x4 link, so NCCL P2P and custom all-reduce are off."
+   }
   },
   {
    "label": "Nemotron-3-Super-120B-A12B",
