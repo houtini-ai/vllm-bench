@@ -158,9 +158,9 @@ preset, model, gpus, image, date, runs, decode_ctx0, decode_ctx4k, decode_ctx16k
 
 ### December 2026, coding models
 
-Seven models, scored on speed, code accuracy (/96, by running the code) and tool-calling (/147). The table, charts and launch commands are in the [results explorer](https://houtini-ai.github.io/vllm-bench/); the data is in [`docs/data/sweep-2026-12.json`](docs/data/sweep-2026-12.json).
+Eight models, scored on speed, code accuracy (/96, by running the code) and tool-calling (/147). Qwen4 has no tool-calling score, and Qwen3.8-Flash-Next, which runs on llama.cpp, has speed and the bigger coding jobs only. The table, charts and launch commands are in the [results explorer](https://houtini-ai.github.io/vllm-bench/); the data is in [`docs/data/sweep-2026-12.json`](docs/data/sweep-2026-12.json).
 
-**Bigger coding jobs (22 Dec 2026).** Four of the models also did three real multi-file changes from our own repos, three tries each, scored with tests they never saw. The explorer has the results for each job.
+**Bigger coding jobs (22 and 23 Dec 2026).** Five of the models also did three real multi-file changes from our own repos, three tries each, scored with tests they never saw. The explorer has the results for each job.
 
 | Model | Hidden tests passed | Jobs fully done | Tries that broke an existing test | Minutes a try |
 |---|---|---|---|---|

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vllm-bench: local LLM performance report</title>
-<meta name="description" content="Interactive benchmark report for open-weight models served by vLLM on dual RTX 4090s: decode speed, quality gates, code accuracy, concurrency and power.">
+<meta name="description" content="Interactive benchmark report for open-weight models on dual RTX 4090s, served by vLLM and llama.cpp: decode speed, quality gates, code accuracy, concurrency and power.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
     </div>
   </header>
 
-  <p class="tagline">Open-weight models served by vLLM, one protocol for every model.
+  <p class="tagline">Open-weight models on two RTX 4090s, one speed protocol for every model. All run on vLLM except Flash-Next, which runs on llama.cpp.
     <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
     <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
 
@@ -52,15 +52,19 @@
     <section class="chart" id="sec-bigjobs" aria-labelledby="h-bigjobs" hidden>
       <h2 id="h-bigjobs">Bigger coding jobs <span class="ours" hidden>Our data</span></h2>
       <p class="sub">The code tests in the table above are small functions, and nearly every model gets nearly all of them right. So we gave
-        four models three real changes from our own repos, each across several files. Each model got a written brief
+        five models three real changes from our own repos, each across several files. Each model got a written brief
         and could read files, edit them and run the tests. We then scored the work with tests it never saw. Three tries per job.</p>
       <div class="tablewrap" id="bigjobs"></div>
       <p class="foot">The job columns show hidden tests passed on each try. A job counts as fully done when every hidden test passes and no existing
         test breaks. Every model had the same limits: 120 steps and 45 minutes a try, with three tries running at once.
+        Flash-Next ran one try at a time, so its minutes are not a like-for-like comparison.
         Qwen4 used all 120 steps on every ai-detect try. Two of Qwen3.6-35B's three breakages were one changed
         date wording. We re-ran two of its tries because our test program had stopped them early.</p>
+      <p class="foot">† The model changed no files on that try. Flash-Next did this twice on ai-detect: it kept spending its whole
+        16,000-token reply limit on thinking and never got to an edit. On its third try it passed 27 of 28, level with Qwen4's best.</p>
       <p class="foot"><strong>What we do with this:</strong> Coder-30B for small, clear jobs, because it is quick and
-        needs one card. Qwen4 for bigger ones. It's three jobs and three tries, so treat the middle two as close.</p>
+        needs one card. Qwen4 for bigger ones. Flash-Next is a 125B model and broke nothing, but it was slower and less
+        reliable than Qwen4 here. It's three jobs and three tries, so treat the middle three as close.</p>
     </section>
 
     <section class="chart" aria-labelledby="h-rank">
@@ -131,7 +135,7 @@
     </section>
 
     <section class="chart" id="sec-repro" aria-labelledby="h-repro">
-      <h2 id="h-repro">Reproduce: vLLM launch settings</h2>
+      <h2 id="h-repro">Reproduce: launch settings</h2>
       <p class="sub">The settings we serve each model with. Copy gives you a shell snippet with the environment variables.
         The 0.26.0 and 0.34.0 speed rows were measured at a shorter 32,768-token context with thinking turned off, so your VRAM and
         speed can differ a little. Each card names its engine where it isn't vLLM 0.26.0.</p>

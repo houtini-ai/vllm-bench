@@ -1,7 +1,7 @@
 {
  "title": "vllm-bench December 2026 coding bake-off",
  "hardware": "Two modded RTX 4090 48GB (Ada, 96GB total), 330 W per card",
- "engine": "vLLM 0.26.0 (frontier models on 0.34.0); Qwen4 on the vllm/vllm-openai:qwen4 image",
+ "engine": "vLLM 0.26.0 (frontier models on 0.34.0); Qwen4 on the vllm/vllm-openai:qwen4 image; Qwen3.8-Flash-Next on llama.cpp b13649",
  "date": "2026-12-05",
  "runs": 3,
  "concurrency": 4,
@@ -368,11 +368,42 @@
     "cmd": "vllm serve Qwen/Qwen4-35B-A3B-FP8 --served-model-name qwen4-35b --max-model-len 1048576 --kv-cache-dtype fp8 --gpu-memory-utilization 0.95 --tensor-parallel-size 2 --attention-config '{\"indexer_kv_dtype\": \"fp8\"}' --trust-remote-code --reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice --disable-custom-all-reduce --no-enable-extensible-kv-cache --kv-cache-memory-bytes 16g --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --limit-mm-per-prompt '{\"image\": 0, \"video\": 0}' --speculative-config '{\"method\": \"mtp\", \"num_speculative_tokens\": 2}'",
     "note": "Text only, at the full 1M-token context; the KV pool holds 2,559,942 tokens. Three settings matter. Leave CUDA graphs on: with --enforce-eager it ran at about 15 tok/s. The speculative-config line uses the model's own MTP head and took decode from about 110 to 183 tok/s in our own tuning runs. On Windows with WSL2 it runs out of memory at load without --no-enable-extensible-kv-cache and --kv-cache-memory-bytes. We also tried --enable-expert-parallel (slower on two cards) and three speculative tokens (no gain). Chat needs --trust-remote-code on this engine, so read the repo's Python files first."
    }
+  },
+  {
+   "label": "Qwen3.8-Flash-Next-125B",
+   "quant": "GGUF Q4_K_XL",
+   "gpus": "0,1",
+   "cards": 2,
+   "decode": {
+    "short": 69.0,
+    "mid": 67.3,
+    "long": 67.1
+   },
+   "ttft16k": 2.61,
+   "prefill16k": 6073.2,
+   "watts": 242,
+   "vram": 44.1,
+   "spread": 1.2,
+   "conc": null,
+   "extraction": null,
+   "coding": null,
+   "probe": null,
+   "tool": null,
+   "toolNote": "Runs on llama.cpp, not vLLM. Measured 2026-12-23.",
+   "role": "125B MoE on llama.cpp",
+   "launch": {
+    "model": "unsloth/Qwen3.8-Flash-Next-GGUF",
+    "served": "qwen3.8-flash-next",
+    "engine": "llama.cpp b13649, CUDA 12.4 build, native Windows",
+    "env": [],
+    "cmd": "llama-server -m Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --alias qwen3.8-flash-next --port 8000 -ngl all -sm layer -ts 22,26 -fit off --lazy-mode on -c 163840 -np 1 -b 2048 -ub 1024 -fa on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0",
+    "note": "The files are 111 GB from unsloth/Qwen3.8-Flash-Next-GGUF, yet it runs on 96 GB of VRAM with no expert layers in system RAM. About 29 GB of it is a lookup table that --lazy-mode reads from disk. -ts 22,26 gives the monitor's card fewer layers. The model goes up to 262,144 tokens of context; 163,840 is what fits while leaving that card some room. It serves one request at a time."
+   }
   }
  ],
  "failed": [],
  "bigjobs": {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "models": [
    {
     "label": "Qwen4-35B-A3B",
@@ -391,6 +422,23 @@
       26,
       19,
       27
+     ]
+    },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      false,
+      false,
+      false
      ]
     },
     "share": 95,
@@ -421,6 +469,23 @@
       1
      ]
     },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      false,
+      false,
+      false
+     ]
+    },
     "share": 84,
     "solved": 3,
     "broke": 3,
@@ -428,6 +493,51 @@
     "minutes": [
      4,
      40
+    ]
+   },
+   {
+    "label": "Qwen3.8-Flash-Next-125B",
+    "got": {
+     "amazon": [
+      8,
+      9,
+      9
+     ],
+     "houtini": [
+      7,
+      7,
+      7
+     ],
+     "aidetect": [
+      1,
+      0,
+      27
+     ]
+    },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      true,
+      true,
+      false
+     ]
+    },
+    "share": 77,
+    "solved": 5,
+    "broke": 0,
+    "tries": 9,
+    "minutes": [
+     19,
+     38
     ]
    },
    {
@@ -447,6 +557,23 @@
       15,
       20,
       24
+     ]
+    },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      false,
+      false,
+      false
      ]
     },
     "share": 76,
@@ -475,6 +602,23 @@
       13,
       11,
       17
+     ]
+    },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      false,
+      false,
+      false
      ]
     },
     "share": 50,

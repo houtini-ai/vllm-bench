@@ -145,6 +145,7 @@ table.bench th.col-model, table.bench td.col-model {
 table.bench tbody tr:hover td { background: var(--elev); }
 table.bench tbody tr:hover td.col-model { background: var(--elev); }
 table.bench .m-name { color: var(--text); font-family: var(--font); font-weight: 600; font-size: 13px; }
+table.bench abbr { margin-left: 2px; color: var(--muted); text-decoration: none; cursor: help; }
 table.bench .m-sub { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; }
 table.bench tr.is-default td.col-model { box-shadow: inset 3px 0 0 var(--best); }
 table.bench .cellv { display: inline-flex; align-items: baseline; gap: 5px; justify-content: flex-end; }

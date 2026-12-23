@@ -451,7 +451,11 @@
         '<div class="mb"><span style="width:' + m.share + '%"></span></div></td>' +
         '<td>' + m.solved + ' of ' + m.tries + '</td><td>' + m.broke + ' of ' + m.tries + '</td>' +
         '<td>' + m.minutes[0] + ' to ' + m.minutes[1] + '</td>';
-      b.tasks.forEach(function (t, i) { h += '<td' + (i ? '' : ' class="grp-edge"') + '>' + m.got[t.key].join(', ') + '</td>'; });
+      b.tasks.forEach(function (t, i) { 
+        h += '<td' + (i ? '' : ' class="grp-edge"') + '>' + m.got[t.key].map(function (v, n) {
+          return v + (m.idle && m.idle[t.key][n] ? '<abbr title="Changed no files on this try">†</abbr>' : '');
+        }).join(', ') + '</td>';
+      });
       h += '</tr>';
     });
     $('bigjobs').innerHTML = h + '</tbody></table>';
@@ -459,7 +463,7 @@
 
   function reproSnippet(L) {
     var lines = [];
-    if (L.engine) lines.push('# engine image: ' + L.engine);
+    if (L.engine) lines.push('# engine: ' + L.engine);
     (L.env || []).forEach(function (e) { lines.push('export ' + e); });
     lines.push(L.cmd);
     return lines.join('\n');
