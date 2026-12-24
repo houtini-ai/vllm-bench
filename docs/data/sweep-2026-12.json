@@ -114,9 +114,8 @@
      "VLLM_USE_V2_MODEL_RUNNER=0"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit --served-model-name qwen3-coder-30b --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
-    "note": "Default coder: the fastest here, full marks on the code test, and it needs only one card. For bigger jobs across several files we load Qwen4 instead. Runs at the model's full 262,144-token context."
-   },
-   "default": true
+    "note": "Very fast, full marks on the short code test, and it needs only one card, so we use it for small, clear jobs. It fully finished none of the bigger coding jobs. Runs at the model's full 262,144-token context."
+   }
   },
   {
    "label": "Qwen3.6-35B-A3B",
@@ -358,6 +357,7 @@
     56,
     57
    ],
+   "default": true,
    "launch": {
     "model": "Qwen/Qwen4-35B-A3B-FP8",
     "served": "qwen4-35b",
@@ -366,7 +366,7 @@
      "NCCL_P2P_DISABLE=1"
     ],
     "cmd": "vllm serve Qwen/Qwen4-35B-A3B-FP8 --served-model-name qwen4-35b --max-model-len 1048576 --kv-cache-dtype fp8 --gpu-memory-utilization 0.95 --tensor-parallel-size 2 --attention-config '{\"indexer_kv_dtype\": \"fp8\"}' --trust-remote-code --reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice --disable-custom-all-reduce --no-enable-extensible-kv-cache --kv-cache-memory-bytes 16g --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --limit-mm-per-prompt '{\"image\": 0, \"video\": 0}' --speculative-config '{\"method\": \"mtp\", \"num_speculative_tokens\": 2}'",
-    "note": "Text only, at the full 1M-token context; the KV pool holds 2,559,942 tokens. Three settings matter. Leave CUDA graphs on: with --enforce-eager it ran at about 15 tok/s. The speculative-config line uses the model's own MTP head and took decode from about 110 to 183 tok/s in our own tuning runs. On Windows with WSL2 it runs out of memory at load without --no-enable-extensible-kv-cache and --kv-cache-memory-bytes. We also tried --enable-expert-parallel (slower on two cards) and three speculative tokens (no gain). Chat needs --trust-remote-code on this engine, so read the repo's Python files first."
+    "note": "Our default coder. Text only, at the full 1M-token context; the KV pool holds 2,559,942 tokens. Three settings matter. Leave CUDA graphs on: with --enforce-eager it ran at about 15 tok/s. The speculative-config line uses the model's own MTP head and took decode from about 110 to 183 tok/s in our own tuning runs. On Windows with WSL2 it runs out of memory at load without --no-enable-extensible-kv-cache and --kv-cache-memory-bytes. We also tried --enable-expert-parallel (slower on two cards) and three speculative tokens (no gain). Chat needs --trust-remote-code on this engine, so read the repo's Python files first."
    }
   },
   {
@@ -396,15 +396,60 @@
     "served": "qwen3.8-flash-next",
     "engine": "llama.cpp b13649, CUDA 12.4 build, native Windows",
     "env": [],
-    "cmd": "llama-server -m Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --alias qwen3.8-flash-next --port 8000 -ngl all -sm layer -ts 22,26 -fit off --lazy-mode on -c 163840 -np 1 -b 2048 -ub 1024 -fa on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0",
-    "note": "The files are 111 GB from unsloth/Qwen3.8-Flash-Next-GGUF, yet it runs on 96 GB of VRAM with no expert layers in system RAM. About 29 GB of it is a lookup table that --lazy-mode reads from disk. -ts 22,26 gives the monitor's card fewer layers. The model goes up to 262,144 tokens of context; 163,840 is what fits while leaving that card some room. It serves one request at a time."
+    "cmd": "llama-server -m Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --alias qwen3.8-flash-next --port 8000 -ngl all -sm layer -ts 22,26 -fit off --lazy-mode on -c 163840 -np 1 -b 2048 -ub 1024 -fa on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --reasoning-budget 8192 --reasoning-budget-message 'I have used my thinking budget, so I must stop deliberating now. I will act on what I know: call the next tool I need, or give my answer.'",
+    "note": "The files are 111 GB from unsloth/Qwen3.8-Flash-Next-GGUF, yet it runs on 96 GB of VRAM with no expert layers in system RAM. About 29 GB of it is a lookup table that --lazy-mode reads from disk. -ts 22,26 gives the monitor's card fewer layers. The model goes up to 262,144 tokens of context; 163,840 is what fits while leaving that card some room. It serves one request at a time. The two --reasoning-budget settings matter most: without a limit it can spend a whole reply thinking and do nothing."
    }
   }
  ],
  "failed": [],
  "bigjobs": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "models": [
+   {
+    "label": "Qwen3.8-Flash-Next-125B, thinking capped",
+    "got": {
+     "amazon": [
+      9,
+      9,
+      9
+     ],
+     "houtini": [
+      7,
+      7,
+      7
+     ],
+     "aidetect": [
+      28,
+      28,
+      28
+     ]
+    },
+    "idle": {
+     "amazon": [
+      false,
+      false,
+      false
+     ],
+     "houtini": [
+      false,
+      false,
+      false
+     ],
+     "aidetect": [
+      false,
+      false,
+      false
+     ]
+    },
+    "share": 100,
+    "solved": 9,
+    "broke": 0,
+    "tries": 9,
+    "minutes": [
+     18,
+     37
+    ]
+   },
    {
     "label": "Qwen4-35B-A3B",
     "got": {
@@ -496,7 +541,7 @@
     ]
    },
    {
-    "label": "Qwen3.8-Flash-Next-125B",
+    "label": "Qwen3.8-Flash-Next-125B, no thinking cap",
     "got": {
      "amazon": [
       8,

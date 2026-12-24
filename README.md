@@ -160,14 +160,18 @@ preset, model, gpus, image, date, runs, decode_ctx0, decode_ctx4k, decode_ctx16k
 
 Eight models, scored on speed, code accuracy (/96, by running the code) and tool-calling (/147). Qwen4 has no tool-calling score, and Qwen3.8-Flash-Next, which runs on llama.cpp, has speed and the bigger coding jobs only. The table, charts and launch commands are in the [results explorer](https://houtini-ai.github.io/vllm-bench/); the data is in [`docs/data/sweep-2026-12.json`](docs/data/sweep-2026-12.json).
 
-**Bigger coding jobs (22 and 23 Dec 2026).** Five of the models also did three real multi-file changes from our own repos, three tries each, scored with tests they never saw. The explorer has the results for each job.
+**Bigger coding jobs (22 to 24 Dec 2026).** Five of the models also did three real multi-file changes from our own repos, three tries each, scored with tests they never saw. The explorer has the results for each job.
 
 | Model | Hidden tests passed | Jobs fully done | Tries that broke an existing test | Minutes a try |
 |---|---|---|---|---|
+| Qwen3.8-Flash-Next-125B, thinking capped at 8,192 tokens | 100% | 9 of 9 | 0 of 9 | 18 to 37 |
 | Qwen4-35B-A3B | 95% | 6 of 9 | 0 of 9 | 3 to 22 |
 | Qwen3.6-35B-A3B | 84% | 3 of 9 | 3 of 9 | 4 to 40 |
+| Qwen3.8-Flash-Next-125B, no thinking cap | 77% | 5 of 9 | 0 of 9 | 19 to 38 |
 | Qwen3-Coder-Next-80B-A3B | 76% | 1 of 9 | 2 of 9 | 3 to 41 |
 | Qwen3-Coder-30B-A3B | 50% | 0 of 9 | 3 of 9 | 1 to 5 |
+
+Flash-Next ran one try at a time and the others three at once, so its minutes are not a like-for-like comparison. Qwen4 is our default coder.
 
 ### September 2026, two RTX 4090 48GB
 
