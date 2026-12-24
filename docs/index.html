@@ -62,7 +62,7 @@
         date wording. We re-ran two of its tries because our test program had stopped them early.</p>
       <p class="foot">† The model changed no files on that try. Flash-Next did this twice on ai-detect: it kept spending its whole
         16,000-token reply limit on thinking and never got to an edit. So we ran all nine tries again with its thinking stopped at 8,192 tokens a reply, and it
-        fully finished every one. It used all 120 steps on eight of those nine.</p>
+        fully finished every one. It used all 120 steps on eight of those nine. Three more ai-detect tries, with the limit set in the server as in the launch command below, passed 27, 26 and 26 of 28.</p>
       <p class="foot">We also tried two new system prompts on the other four models. Neither gave a clear gain on any of them, so the scores here use our original short prompt.</p>
       <p class="foot"><strong>What we do with this:</strong> Qwen4 is our default coder: 95%, nothing broken, and it handles several
         jobs at once. Flash-Next with capped thinking is for the hardest jobs, when about 25 minutes is fine. Coder-30B is for small, clear jobs,
