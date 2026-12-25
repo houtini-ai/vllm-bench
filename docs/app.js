@@ -164,7 +164,7 @@
     var xt = niceTicks(Math.max.apply(null, pts.map(function (m) { return m.decode.short; })));
     var sx = function (v) { return x0 + (x1 - x0) * v / xt[xt.length - 1]; };
     var sy = function (p) { return y1 - (y1 - y0) * p / 100; };
-    var s = svgOpen(w, h, 'Decode speed against tool-eval pass rate');
+    var s = svgOpen(w, h, 'Speed against tool-calling pass rate');
     [0, 20, 40, 60, 80, 100].forEach(function (p) {
       s += '<line class="' + (p === 0 ? 'zero' : 'grid') + '" x1="' + x0 + '" x2="' + x1 + '" y1="' + sy(p) + '" y2="' + sy(p) + '"/>';
       s += '<text class="muted" x="' + (x0 - 6) + '" y="' + (sy(p) + 4) + '" text-anchor="end">' + p + '%</text>';
@@ -173,7 +173,7 @@
       s += '<line class="' + (t === 0 ? 'zero' : 'grid') + '" x1="' + sx(t) + '" x2="' + sx(t) + '" y1="' + y0 + '" y2="' + y1 + '"/>';
       s += '<text class="muted" x="' + sx(t) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t.toLocaleString('en-GB') + '</text>';
     });
-    s += '<text class="muted" x="' + x1 + '" y="' + (h - 4) + '" text-anchor="end">decode tok/s, short prompt</text>';
+    s += '<text class="muted" x="' + x1 + '" y="' + (h - 4) + '" text-anchor="end">tok/s, short prompt</text>';
     // Isolated points get a direct label; points in a cluster rely on hover and focus.
     var xy = pts.map(function (m) { return [sx(m.decode.short), sy(100 * m.tool[0] / m.tool[1])]; });
     var boxes = [];
@@ -212,8 +212,8 @@
       g.addEventListener('blur', hideTip);
     });
     var skipped = models.length - pts.length;
-    $('scatter-foot').textContent = skipped ? skipped + ' model' + (skipped === 1 ? '' : 's') +
-      ' without a tool-eval score (n/a means launched without a tool parser, which is not a score of zero).' : '';
+    $('scatter-foot').textContent = skipped ? skipped + (skipped === 1 ? ' model is left out because it wasn\'t' : ' models are left out because they weren\'t') +
+      ' scored on tool-calling.' : '';
   }
 
   // ------------------------------------------------------------ the charts
@@ -239,13 +239,13 @@
         whisk: runs ? [Math.min.apply(null, runs), Math.max.apply(null, runs)] : null,
         note: runs ? 'runs ' + runs.map(fmt).join(' / ') : (m.spread != null ? 'spread ' + m.spread + '%' : '')
       };
-    }), { title: 'Decode speed ranking', axis: 'decode tok/s', valueRoom: 190,
+    }), { title: 'Speed, one request at a time', axis: 'tok/s', valueRoom: 190,
       empty: 'No models match the filter.' });
     var foot = [];
     if (state.failed.length) {
       foot.push('Not charted: ' + state.failed.map(function (f) { return f.label + ' (' + f.error + ')'; }).join('; ') + '.');
     }
-    foot.push('Spread is (highest minus lowest) divided by the median, across runs, worst context.');
+    foot.push('Spread is how far apart the fastest and slowest runs were, as a share of the middle one. Our figures are for the short prompt, except Qwen4\'s, which is its widest across the three prompt lengths.');
     $('rank-foot').textContent = foot.join(' ');
   }
 
@@ -254,7 +254,7 @@
       .sort(function (a, b) { return b.conc - a.conc; });
     hbar($('conc'), rows.map(function (m) {
       return { label: m.label + (m.cards > 1 ? ' (' + m.cards + ' GPUs)' : ''), v: m.decode.short, v2: m.conc };
-    }), { title: 'One request against four at once', axis: 'output tok/s', empty: 'No concurrency column in this data.' });
+    }), { title: 'One request against four at once', axis: 'tok/s', empty: 'This data has no figure for four at once.' });
   }
 
   function renderWatt() {
@@ -263,7 +263,7 @@
       .sort(function (a, b) { return b.v - a.v; });
     hbar($('watt'), rows.map(function (r) {
       return { label: r.m.label, tag: tag(r.m), v: r.v, hatch: r.m.cards > 1, note: Math.round(r.m.watts) + ' W' };
-    }), { title: 'Decode tokens per watt', axis: 'tok/s per watt', valueRoom: 170, empty: 'No power column in this data.' });
+    }), { title: 'Tokens per watt', axis: 'tok/s per watt', valueRoom: 170, empty: 'No power column in this data.' });
   }
 
   function findOurs(label) {
@@ -280,11 +280,11 @@
     hbar($('ladder'), state.ours.ladder.steps.filter(has).map(function (st) {
       var m = findOurs(st.label);
       return { label: st.step, v: m.decode.short, note: m.spread != null ? 'spread ' + m.spread + '%' : '' };
-    }), { title: 'Qwen3.6-27B quantisation ladder', axis: 'decode tok/s', valueRoom: 150 });
+    }), { title: 'Qwen3.6-27B, five versions', axis: 'tok/s', valueRoom: 150 });
     hbar($('layout'), state.ours.layout.steps.filter(has).map(function (st) {
       var m = findOurs(st.label);
-      return { label: st.step, v: m.decode.short, v2: m.conc, note: 'cold 16k TTFT ' + m.ttft16k.toFixed(1) + ' s' };
-    }), { title: 'Qwen3.8-27B card layout', axis: 'output tok/s', valueRoom: 200 });
+      return { label: st.step, v: m.decode.short, v2: m.conc, note: '16k prompt: ' + m.ttft16k.toFixed(1) + ' s wait' };
+    }), { title: 'Qwen3.8-27B, one card or two', axis: 'tok/s', valueRoom: 200 });
     document.querySelectorAll('.ours').forEach(function (e) { e.hidden = !state.user; });
   }
 
@@ -316,30 +316,39 @@
     var caTies = ca ? probeRows.filter(function (m) { return Math.abs(m[accKey][0] / m[accKey][1] - ca.r) < 1e-9; }) : [];
 
     var out = [];
-    out.push(tile('Peak decode', pk ? fmt(pk.v) + '<span class="t-unit">tok/s</span>' : '—', pk ? pk.m.label : '', ''));
-    out.push(tile('Fastest TTFT 16k', tt ? tt.v.toFixed(2) + '<span class="t-unit">s</span>' : '—', tt ? tt.m.label : '', ''));
-    if (ca) out.push(tile('Top code accuracy', ca.m[accKey][0] + ' <span class="t-unit">/ ' + ca.m[accKey][1] + '</span>',
+    out.push(tile('Fastest answer, short prompt', pk ? fmt(pk.v) + '<span class="t-unit">tok/s</span>' : '—', pk ? pk.m.label : '', ''));
+    out.push(tile('Shortest wait, 16k-token prompt', tt ? tt.v.toFixed(2) + '<span class="t-unit">s</span>' : '—', tt ? tt.m.label : '', ''));
+    var bj = !state.user && state.ours && state.ours.bigjobs;
+    if (bj) {
+      var bt = bj.models.reduce(function (a, b) { return b.share > a.share ? b : a; });
+      out.unshift(tile('Bigger jobs, hidden tests passed', bt.share + '<span class="t-unit">%</span>', bt.label, 'is-best'));
+    } else if (ca) out.push(tile('Top score, short code test', ca.m[accKey][0] + ' <span class="t-unit">/ ' + ca.m[accKey][1] + '</span>',
       caTies.length > 1 ? caTies.length + '-way tie' : ca.m.label, 'is-best'));
-    else out.push(tile('Top code accuracy', 'n/a', 'not scored in this sweep', ''));
-    out.push(tile('Top tool-calling', tc ? tc.m.tool[0] + ' <span class="t-unit">/ ' + tc.m.tool[1] + '</span>' : '—',
+    out.push(tile('Top score, tool-calling', tc ? tc.m.tool[0] + ' <span class="t-unit">/ ' + tc.m.tool[1] + '</span>' : '—',
       tc ? tc.m.label : '', ''));
     el.innerHTML = out.join('');
   }
 
   // ---- dense benchmark table ----
   var TCOLS = [
-    { k: 'decode.short', g: 'Decode (tok/s)', h: 'Short', get: function (m) { return m.decode ? m.decode.short : null; }, better: 'hi', bar: true },
-    { k: 'decode.mid', g: 'Decode (tok/s)', h: '4k', get: function (m) { return m.decode ? m.decode.mid : null; }, better: 'hi', bar: true },
-    { k: 'decode.long', g: 'Decode (tok/s)', h: '16k', get: function (m) { return m.decode ? m.decode.long : null; }, better: 'hi', bar: true },
-    { k: 'conc', g: 'Conc', h: '4-way', get: function (m) { return m.conc; }, better: 'hi', bar: true, edge: true },
-    { k: 'ttft16k', g: 'Latency', h: 'TTFT 16k (s)', get: function (m) { return m.ttft16k; }, better: 'lo', fmt: function (v) { return v.toFixed(2); }, edge: true },
-    { k: 'vram', g: 'Hardware', h: 'VRAM/card', get: function (m) { return m.vram; }, better: 'lo', fmt: function (v) { return fmt(v); }, edge: true },
+    { k: 'decode.short', g: 'Speed (tok/s)', h: 'Short', get: function (m) { return m.decode ? m.decode.short : null; }, better: 'hi', bar: true },
+    { k: 'decode.mid', g: 'Speed (tok/s)', h: '4k', get: function (m) { return m.decode ? m.decode.mid : null; }, better: 'hi', bar: true },
+    { k: 'decode.long', g: 'Speed (tok/s)', h: '16k', get: function (m) { return m.decode ? m.decode.long : null; }, better: 'hi', bar: true },
+    { k: 'conc', g: 'Four at once', h: 'Total tok/s', get: function (m) { return m.conc; }, better: 'hi', bar: true, edge: true },
+    { k: 'ttft16k', g: 'Wait', h: '16k prompt (s)', get: function (m) { return m.ttft16k; }, better: 'lo', fmt: function (v) { return v.toFixed(2); }, edge: true },
+    { k: 'vram', g: 'Hardware', h: 'GB per card', get: function (m) { return m.vram; }, better: 'lo', fmt: function (v) { return fmt(v); }, edge: true },
     { k: 'watts', g: 'Hardware', h: 'Power (W)', get: function (m) { return m.watts; }, better: 'lo', fmt: function (v) { return String(Math.round(v)); } },
-    { k: 'probe2', g: 'Quality', h: 'Code /96', frac: true, get: function (m) { return m.probe2; }, better: 'hi', bar: true, edge: true },
-    { k: 'probe', g: 'Quality', h: 'Code /39 (v1)', frac: true, get: function (m) { return m.probe; }, better: 'hi', bar: true },
-    { k: 'coding', g: 'Quality', h: 'Coding /12', frac: true, get: function (m) { return m.coding; }, better: 'hi', bar: true },
-    { k: 'tool', g: 'Quality', h: 'Tool /147', frac: true, get: function (m) { return m.tool; }, better: 'hi', bar: true }
+    { k: 'probe2', g: 'Scores', h: 'Code /96', frac: true, get: function (m) { return m.probe2; }, better: 'hi', bar: true, edge: true },
+    { k: 'probe', g: 'Scores', h: 'Code /39', frac: true, get: function (m) { return m.probe; }, better: 'hi', bar: true },
+    { k: 'coding', g: 'Scores', h: 'Code /12', frac: true, get: function (m) { return m.coding; }, better: 'hi', bar: true },
+    { k: 'tool', g: 'Scores', h: 'Tools /147', frac: true, get: function (m) { return m.tool; }, better: 'hi', bar: true }
   ];
+  // Show only the columns this data has figures for; the harder /96 code test replaces the two older ones.
+  function liveCols() {
+    var has = function (c) { return state.models.some(function (m) { return tval(c, m) != null; }); };
+    var hard = has(colByKey('probe2'));
+    return TCOLS.filter(function (c) { return has(c) && !(hard && (c.k === 'probe' || c.k === 'coding')); });
+  }
   function colByKey(k) { for (var i = 0; i < TCOLS.length; i++) if (TCOLS[i].k === k) return TCOLS[i]; return null; }
   function tval(col, m) {
     var v = col.get(m); if (v == null) return null;
@@ -349,13 +358,13 @@
 
   function renderBenchTable() {
     var el = $('benchtable'); if (!el) return;
-    var q = state.tfilter.toLowerCase();
+    var q = state.tfilter.toLowerCase(), cols = liveCols();
     var rows = state.models.filter(function (m) {
       return !q || (m.label + ' ' + (m.quant || '') + ' ' + (m.role || '')).toLowerCase().indexOf(q) !== -1;
     });
     // per-column scale (bar max) and best value
     var colMax = {}, colBest = {};
-    TCOLS.forEach(function (c) {
+    cols.forEach(function (c) {
       var vs = rows.map(function (m) { return tval(c, m); }).filter(function (v) { return v != null; });
       colMax[c.k] = vs.length ? Math.max.apply(null, vs) : 0;
       colBest[c.k] = vs.length ? (c.better === 'lo' ? Math.min.apply(null, vs) : Math.max.apply(null, vs)) : null;
@@ -372,7 +381,7 @@
 
     // group header row
     var groups = [];
-    TCOLS.forEach(function (c) {
+    cols.forEach(function (c) {
       var last = groups[groups.length - 1];
       if (last && last.g === c.g) last.n++; else groups.push({ g: c.g, n: 1 });
     });
@@ -380,7 +389,7 @@
     h += '<tr class="grp"><th class="col-model" rowspan="2" scope="col">Model</th>';
     groups.forEach(function (gr, i) { h += '<th class="grp' + (i > 0 ? ' grp-edge' : '') + '" colspan="' + gr.n + '" scope="colgroup">' + esc(gr.g) + '</th>'; });
     h += '</tr><tr class="sub">';
-    TCOLS.forEach(function (c) {
+    cols.forEach(function (c) {
       var on = state.tsort.key === c.k;
       var arrow = on ? '<span class="arrow">' + (dir === 'asc' ? '▲' : '▼') + '</span>' : '';
       h += '<th class="sortable' + (c.edge ? ' grp-edge' : '') + (on ? ' sorted' : '') + '" data-key="' + c.k +
@@ -394,7 +403,7 @@
       var sub = [m.quant, m.role].filter(Boolean).join(' · ');
       h += '<td class="col-model"><span class="m-name">' + esc(m.label) + '</span>' +
         (sub ? '<span class="m-sub">' + esc(sub) + '</span>' : '') + '</td>';
-      TCOLS.forEach(function (c) {
+      cols.forEach(function (c) {
         var raw = c.get(m), v = tval(c, m);
         var edge = c.edge ? ' grp-edge' : '';
         if (v == null) { h += '<td class="na' + edge + '">' + (c.frac ? 'n/a' : '—') + '</td>'; return; }
@@ -438,7 +447,7 @@
     $('sec-bigjobs').hidden = !b;
     if (!b) return;
     var h = '<table class="bench"><thead><tr class="sub"><th class="col-model" scope="col">Model</th>' +
-      '<th scope="col">Hidden tests passed</th><th scope="col">Jobs fully done</th><th scope="col">Broke a test</th>' +
+      '<th scope="col">Hidden tests passed</th><th scope="col">Tries finished</th><th scope="col">Broke a test</th>' +
       '<th scope="col">Minutes a try</th>';
     b.tasks.forEach(function (t, i) {
       h += '<th scope="col"' + (i ? '' : ' class="grp-edge"') + '><a href="' + esc(t.url) + '">' + esc(t.label) + '</a> /' + t.of + '</th>';
@@ -472,13 +481,13 @@
     var el = $('repro'); if (!el) return;
     var ms = state.models.filter(function (m) { return m && m.launch && m.launch.cmd; });
     if (!ms.length) {
-      el.innerHTML = '<p class="empty">This sweep does not carry launch settings.</p>';
+      el.innerHTML = '<p class="empty">There are no launch commands for this set.</p>';
       return;
     }
     var html = ms.map(function (m) {
       var L = m.launch, snippet = reproSnippet(L);
-      var eng = L.engine ? esc(L.engine) : 'pinned vLLM 0.26.0';
-      var dflt = m.default ? '<span class="repro-default">default coder</span>' : '';
+      var eng = L.engine ? esc(L.engine) : 'vLLM 0.26.0';
+      var dflt = m.default ? '<span class="repro-default">default coding model</span>' : '';
       return '<article class="repro-card' + (m.default ? ' is-default' : '') + '">' +
         '<header class="repro-head">' +
           '<div class="repro-id"><span class="repro-name">' + esc(m.label) + '</span>' +
@@ -613,7 +622,7 @@
         $('status').className = 'status';
         $('status').textContent = 'Showing ' + file.name + ': ' + d.models.length + ' model' +
           (d.models.length === 1 ? '' : 's') + (d.failed.length ? ', ' + d.failed.length + ' without a decode figure' : '') +
-          '. The two study panels at the bottom still show our data.';
+          '. Any chart marked "Our data" still shows our results.';
         renderAll();
       } catch (e) {
         $('status').className = 'status error';
@@ -629,25 +638,29 @@
 
   // ------------------------------------------------------------ wiring
 
-  // 'vLLM 0.26.0 (frontier models on 0.34.0); ...' -> 'vLLM 0.26.0 and newer', so the header never hides a mixed sweep
+  // 'vLLM 0.26.0 (frontier models on 0.34.0); ...' -> 'vLLM 0.26.0 and others', so the header never hides a mixed sweep
   function engineShort(e) {
     var first = (e || '').split('(')[0].trim();
-    return first && first !== (e || '').trim() ? first + ' and newer' : first;
+    return first && first !== (e || '').trim() ? first + ' and others' : first;
+  }
+
+  function monthYear(d) {
+    var m = /^(\d{4})-(\d{2})/.exec(d);
+    return m ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m[2] - 1] + ' ' + m[1] : d;
   }
 
   function applyDataset(data) {
     state.ours = data;
     var engShort = engineShort(data.engine);
     var badge = $('hwbadge');
-    if (badge) badge.textContent = '2× RTX 4090 48GB (MOD) · 96GB' + (engShort ? ' · ' + engShort : '');
+    if (badge) badge.textContent = '2× RTX 4090, 48GB each · 96GB' + (engShort ? ' · ' + engShort : '');
     var rd = $('run-date');
-    if (rd) rd.textContent = data.date ? 'RUN ' + data.date : '';
+    if (rd) rd.textContent = data.date ? 'Tested ' + monthYear(data.date) : '';
     var method = $('method');
     if (method) method.textContent = [
       data.hardware || '',
       data.engine || '',
-      (data.runs || 3) + ' runs, concurrency ' + (data.concurrency || 4),
-      'code accuracy is scored by running the code: /96, plus the easier /39 set most models max out; tool-calling /147'
+      'speeds are the middle of ' + (data.runs || 3) + ' runs, up to ' + (data.concurrency || 4) + ' requests at once'
     ].filter(Boolean).join(' · ');
     useOurs();
   }

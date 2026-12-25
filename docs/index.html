@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vllm-bench: local LLM performance report</title>
-<meta name="description" content="Interactive benchmark report for open-weight models on dual RTX 4090s, served by vLLM and llama.cpp: decode speed, quality gates, code accuracy, concurrency and power.">
+<title>Best Local LLM for Dual 48GB RTX 4090s: Speed and Coding Tests</title>
+<meta name="description" content="I wanted the best local AI model for a PC with two 48GB RTX 4090s. Here's which one I use for which coding job, with the launch settings to copy.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,27 +19,50 @@
     <div class="rb-left">
       <span class="wordmark">vllm-bench</span>
       <span class="rb-sep" aria-hidden="true"></span>
-      <span class="hw-badge mono" id="hwbadge">2× RTX 4090 48GB (MOD) · 96GB · vLLM 0.26.0</span>
+      <span class="hw-badge mono" id="hwbadge">2× RTX 4090, 48GB each · 96GB</span>
     </div>
     <div class="rb-right">
-      <div class="segmented" id="dataset-seg" role="tablist" aria-label="Benchmark sweep">
-        <button type="button" role="tab" class="seg-on" data-file="sweep-2026-12.json">2026-12 Coding</button>
-        <button type="button" role="tab" data-file="sweep-2026-09.json">2026-09 Fleet</button>
+      <div class="segmented" id="dataset-seg" role="tablist" aria-label="Choose a set of results">
+        <button type="button" role="tab" class="seg-on" data-file="sweep-2026-12.json">Coding models, Dec 2026</button>
+        <button type="button" role="tab" data-file="sweep-2026-09.json">Full set, Sept 2026</button>
       </div>
       <span class="run-date mono" id="run-date"></span>
       <button type="button" class="theme-toggle" id="theme" aria-label="Toggle dark and light mode" title="Toggle theme">◐</button>
     </div>
   </header>
 
-  <p class="tagline">Open-weight models on two RTX 4090s, one speed protocol for every model. All run on vLLM except Flash-Next, which runs on llama.cpp.
-    <a href="https://houtini.com/articles/how-to-benchmark-vllm/">Full write-up</a> ·
-    <a href="https://github.com/houtini-ai/vllm-bench">The repo</a></p>
-
-  <section class="tiles" id="tiles" aria-label="Headline figures"></section>
+  <div class="intro">
+    <h1>Which local AI model is best for this PC?</h1>
+      <p>My PC has two RTX 4090s, each modified to 48GB. I wanted to find the best local AI model for it on speed and accuracy, and the settings to run it. Qwen4-35B-A3B is my default coding model, and Qwen3.8-Flash-Next-125B is the one to load for the hardest jobs. I don't care about 60 tok/s if it's good work. Tok/s is tokens per second, and a token is a short word or part of one.</p>
+      <p>Claude wrote the tests. The scores just below are from the bigger coding test, where five of the models had nine tries each at real changes to my own open-source projects.</p>
+    <p class="tagline"><a href="https://houtini.com/articles/how-to-benchmark-vllm/">How I run the tests</a> ·
+      <a href="https://github.com/houtini-ai/vllm-bench">The code on GitHub</a></p>
+  </div>
 
   <main>
+    <section class="picks" aria-labelledby="h-picks">
+      <h2 id="h-picks">What I use, and for which job</h2>
+      <div class="pick-grid">
+        <div class="pick">
+          <h3>Qwen4-35B-A3B: my default coding model</h3>
+      <p>On average it passed 95% of the hidden tests (tests the model never saw) and got 6 of its 9 tries fully right, without breaking anything that already worked. A try took 3 to 22 minutes and it can take several jobs at the same time, which is why I use it by default even though Flash-Next scored higher. It uses both cards, and on a short prompt it runs at 160.7 tok/s.</p>
+        </div>
+        <div class="pick">
+          <h3>Qwen3.8-Flash-Next-125B: the hardest jobs</h3>
+      <p>It passed 100% of the hidden tests and got all 9 tries fully right, with its thinking capped at 8,192 tokens a reply. Thinking is the working-out a model writes before it answers. A try took about 25 minutes on average, so load it when there is no hurry. In three more tries at the hardest job, it missed one or two of the 28 hidden tests each time.</p>
+        </div>
+        <div class="pick">
+          <h3>Qwen3-Coder-30B-A3B: small, clear jobs</h3>
+      <p>Check its work, because it can report a job done with parts of the brief missing. It is the fastest of the eight models I tested in December 2026, at 179.3 tok/s, and it only needs one card. On the bigger jobs it got none of its 9 tries fully right.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Headline figures"></section>
+
     <section class="chart panel-table" aria-labelledby="h-table">
-      <h2 id="h-table" class="sr-only">Benchmark table</h2>
+      <h2 id="h-table">Speed and short-test scores for every model</h2>
+      <p class="sub">Each speed is the middle of three runs. Code /96 is nine short programming tasks marked against 96 checks, and in December 2026 seven models scored between 89 and 96, so it doesn't separate them. The September 2026 set has Code /12 instead, which is one task with twelve checks. Tools /147 is about tool-calling, which is the model asking a program to do something for it, such as open a file. There are 49 cases with three tries at each.</p>
       <div class="table-utility">
         <span class="tu-meta mono" id="table-meta"></span>
         <span class="tu-spacer"></span>
@@ -51,27 +74,15 @@
 
     <section class="chart" id="sec-bigjobs" aria-labelledby="h-bigjobs" hidden>
       <h2 id="h-bigjobs">Bigger coding jobs <span class="ours" hidden>Our data</span></h2>
-      <p class="sub">The code tests in the table above are small functions, and nearly every model gets nearly all of them right. So we gave
-        five models three real changes from our own repos, each across several files. Each model got a written brief
-        and could read files, edit them and run the tests. We then scored the work with tests it never saw. Three tries per job.</p>
+      <p class="sub">There are three jobs, each a real change across several files, and every model in the table had three tries at each one. It worked from a written brief, and it could read files, edit them and run the project's own tests. The percentage is the average of a model's nine tries. A try counts as finished when it passes every hidden test and breaks nothing that worked before.</p>
       <div class="tablewrap" id="bigjobs"></div>
-      <p class="foot">The job columns show hidden tests passed on each try. A job counts as fully done when every hidden test passes and no existing
-        test breaks. Every model had the same limits: 120 steps and 45 minutes a try, with three tries running at once.
-        Flash-Next ran one try at a time, so its minutes are not a like-for-like comparison.
-        Qwen4 used all 120 steps on every ai-detect try. Two of Qwen3.6-35B's three breakages were one changed
-        date wording. We re-ran two of its tries because our test program had stopped them early.</p>
-      <p class="foot">† The model changed no files on that try. Flash-Next did this twice on ai-detect: it kept spending its whole
-        16,000-token reply limit on thinking and never got to an edit. So we ran all nine tries again with its thinking stopped at 8,192 tokens a reply, and it
-        fully finished every one. It used all 120 steps on eight of those nine. Three more ai-detect tries, with the limit set in the server as in the launch command below, passed 27, 26 and 26 of 28.</p>
-      <p class="foot">We also tried two new system prompts on the other four models. Neither gave a clear gain on any of them, so the scores here use our original short prompt.</p>
-      <p class="foot"><strong>What we do with this:</strong> Qwen4 is our default coder: 95%, nothing broken, and it handles several
-        jobs at once. Flash-Next with capped thinking is for the hardest jobs, when about 25 minutes is fine. Coder-30B is for small, clear jobs,
-        because it is quick and needs one card. It's three jobs and three tries each, so treat close scores as level.</p>
+      <p class="foot">It's a small test, so read close scores as level. With no cap on its thinking, Flash-Next passed 77% and finished 5 of 9. On two tries at the hardest job (marked †) it changed no files, because it spent its whole 16,000-token reply limit on thinking.</p>
+      <p class="foot">Flash-Next ran one try at a time and the others ran three at once, so its minutes can't be compared with theirs. Every try had a limit of 45 minutes. Two of Qwen3.6-35B-A3B's tries were run again because the test program had stopped them early.</p>
     </section>
 
     <section class="chart" aria-labelledby="h-rank">
-      <h2 id="h-rank">Decode speed</h2>
-      <p class="sub">Single-stream decode, tok/s. Whiskers show the lowest and highest of the runs where we kept them; otherwise the run-to-run spread is printed.</p>
+      <h2 id="h-rank">Speed, one request at a time</h2>
+      <p class="sub">This is how fast each model writes its answer. Where there is a thin line, it runs from the model's slowest run to its fastest.</p>
       <div class="controls">
         <fieldset class="seg">
           <legend>Prompt</legend>
@@ -96,14 +107,14 @@
           <input type="search" id="filter" placeholder="model or quant" autocomplete="off">
         </label>
       </div>
-      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched, labelled)</span><span><i class="sw-whisk"></i>lowest to highest run</span></div>
+      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched)</span><span><i class="sw-whisk"></i>lowest to highest run</span></div>
       <div class="plot" id="rank"></div>
       <p class="foot" id="rank-foot"></p>
     </section>
 
     <section class="chart" aria-labelledby="h-scatter">
-      <h2 id="h-scatter">Speed against tool-calling quality</h2>
-      <p class="sub">Short-prompt decode tok/s against the tool-eval pass rate at temperature 0.2. Models without a score are left out. Hover or tab to a point for its name.</p>
+      <h2 id="h-scatter">Speed against tool-calling</h2>
+      <p class="sub">Speed runs left to right and the tool-calling pass rate runs bottom to top, so the models that are good at both are towards the top right. Point at a dot for the model's name.</p>
       <div class="legend" aria-hidden="true"><span><i class="sw-dot"></i>one GPU</span><span><i class="sw-sq"></i>two GPUs</span></div>
       <div class="plot" id="scatter"></div>
       <p class="foot" id="scatter-foot"></p>
@@ -111,38 +122,35 @@
 
     <section class="chart" aria-labelledby="h-conc">
       <h2 id="h-conc">One request against four at once</h2>
-      <p class="sub">Output tok/s for one stream, and the total across four simultaneous short requests.</p>
+      <p class="sub">Each model in this chart has two figures: tok/s for one request, and the total for four at once. The gap is what you gain by sending requests together.</p>
       <div class="legend" aria-hidden="true"><span><i class="sw-pale"></i>1 request (upper bar)</span><span><i class="sw-one"></i>4 at once, total (lower bar)</span></div>
       <div class="plot" id="conc"></div>
     </section>
 
     <section class="chart" aria-labelledby="h-watt">
       <h2 id="h-watt">Tokens per watt</h2>
-      <p class="sub">Short-prompt decode tok/s divided by median board power during decode. One-card rows count the working card; two-card rows add both.</p>
-      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched, labelled)</span></div>
+      <p class="sub">This is how much speed you get for the electricity, worked out as short-prompt tok/s divided by the power the card draws during the speed tests. For a model on two cards, both cards count.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw-one"></i>one GPU</span><span><i class="sw-two"></i>two GPUs (hatched)</span></div>
       <div class="plot" id="watt"></div>
     </section>
 
     <section class="chart" id="sec-ladder" aria-labelledby="h-ladder">
-      <h2 id="h-ladder">Qwen3.6-27B quantisation ladder <span class="ours" hidden>Our data</span></h2>
-      <p class="sub">Same model, same card, five configurations. Single-stream decode, short prompt, tok/s.</p>
+      <h2 id="h-ladder">Qwen3.6-27B, five versions compared <span class="ours" hidden>Our data</span></h2>
+      <p class="sub">Quantisation is storing a model's numbers less precisely so it takes less memory. Check which version you download, because the same model on one card ran at anything from 16.6 tok/s (block-FP8) to 64.2 (AWQ INT4 with MTP, which has locked up on long prompts here).</p>
       <div class="plot" id="ladder"></div>
     </section>
 
     <section class="chart" id="sec-layout" aria-labelledby="h-layout">
-      <h2 id="h-layout">One card or two: Qwen3.8-27B AWQ <span class="ours" hidden>Our data</span></h2>
-      <p class="sub">The same model on one card, split across two with tensor parallel, and pipelined across two. Output tok/s, with cold 16k time to first token.</p>
+      <h2 id="h-layout">One card or two: Qwen3.8-27B <span class="ours" hidden>Our data</span></h2>
+      <p class="sub">Splitting the model across two cards (tensor parallel) took one request from 35.8 to 50.3 tok/s, but the wait on a 16k-token prompt went up from 6.7 to 9.0 seconds. Running it in stages across the two (pipeline parallel) did the opposite. The wait came down to 5.3 seconds and the speed was 33.5 tok/s.</p>
       <div class="legend" aria-hidden="true"><span><i class="sw-pale"></i>1 request (upper bar)</span><span><i class="sw-one"></i>4 at once, total (lower bar)</span></div>
       <div class="plot" id="layout"></div>
     </section>
 
     <section class="chart" id="sec-repro" aria-labelledby="h-repro">
-      <h2 id="h-repro">Reproduce: launch settings</h2>
-      <p class="sub">The settings we serve each model with. Copy gives you a shell snippet with the environment variables.
-        The 0.26.0 and 0.34.0 speed rows were measured at a shorter 32,768-token context with thinking turned off, so your VRAM and
-        speed can differ a little. Each card names its engine where it isn't vLLM 0.26.0.</p>
-      <p class="sub"><strong>If the GPU also drives your monitor, leave it more room.</strong> On our Windows PC, Coder-30B
-        at <code>--gpu-memory-utilization 0.96</code> on the monitor's card stopped answering in 6 of 10 daytime loads. At 0.85 and 0.92 that happened in none of 15. We use 0.85 on that card where the model fits.</p>
+      <h2 id="h-repro">Launch settings you can copy</h2>
+      <p class="sub">vLLM and llama.cpp are the programs that run the models. Each December 2026 model has one launch command to copy, on vLLM 0.26.0 unless its entry says otherwise. Their speed figures on vLLM 0.26.0 and 0.34.0 were taken with thinking off and a shorter context of 32,768 tokens, so memory use and speed can differ a little from these commands. Context is how much text a model can hold at once.</p>
+      <p class="sub">If one of your cards also drives your monitor, leave some of that card's memory free. In one daytime test on this Windows PC, Coder-30B stopped answering on 6 of the 10 times it was loaded with 96% of the card's memory, and on none of 15 at 85% and 92%. I give that card 85% (<code>--gpu-memory-utilization 0.85</code>) where the model fits.</p>
       <div class="repro" id="repro"></div>
     </section>
 
@@ -151,7 +159,7 @@
       <div class="load">
         <input type="file" id="csv" accept=".csv,text/csv">
         <button type="button" id="reset" hidden>Back to our data</button>
-        <p class="note">Read in your browser with FileReader. Nothing is uploaded. Any results.csv written by <code>bench.py</code> works; extraction, coding and tool_eval columns are optional.</p>
+        <p class="note">The <code>results.csv</code> from <code>bench.py</code> is read in your browser and nothing is uploaded. The extraction, coding and tool_eval columns are optional.</p>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
     </details>

@@ -83,9 +83,23 @@ a:hover { color: var(--best); }
 .tagline { color: var(--muted); font-size: 14px; margin: 16px 0 18px; }
 .tagline a { white-space: nowrap; }
 
+/* ---- opening and picks ---- */
+section { scroll-margin-top: 64px; }
+.intro { margin: 28px 0 24px; max-width: 72ch; }
+.intro h1 { font-size: 28px; line-height: 1.2; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
+.intro p { margin: 0 0 12px; font-size: 16px; }
+.intro .tagline { margin: 0; font-size: 14px; }
+.picks { margin: 0 0 24px; }
+.picks h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pick { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.pick h3 { font-size: 15px; line-height: 1.35; margin: 0 0 8px; font-weight: 600; }
+.pick p { margin: 0; font-size: 14.5px; }
+@media (max-width: 860px) { .pick-grid { grid-template-columns: 1fr; } }
+
 /* ---- headline stat tiles ---- */
 .tiles {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px;
   background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   margin: 0 0 24px;
 }
@@ -95,7 +109,7 @@ a:hover { color: var(--best); }
   font-weight: 600; margin: 6px 0 2px; color: var(--text); letter-spacing: -.01em; }
 .tile .t-value .t-unit { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
 .tile .t-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ }
 .tile .t-value.is-best { color: var(--best); }
 
 /* ---- panels / sections ---- */
@@ -251,3 +265,8 @@ pre.cmd code { font-family: var(--mono); }
 .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
 .copy-btn.ok { border-color: var(--best); color: var(--best); }
 .copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .rb-right { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .rb-sep, .run-date { display: none; }
+}

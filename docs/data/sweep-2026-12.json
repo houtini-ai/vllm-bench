@@ -44,7 +44,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 122/147",
-   "role": "previous daily driver",
+   "role": "earlier everyday model",
    "probe2": [
     94,
     96
@@ -97,7 +97,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 115/147",
-   "role": "dedicated small coder",
+   "role": "small coding model",
    "probe2": [
     96,
     96
@@ -114,7 +114,7 @@
      "VLLM_USE_V2_MODEL_RUNNER=0"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit --served-model-name qwen3-coder-30b --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --enable-prefix-caching --max-num-batched-tokens 16384 --max-num-seqs 16",
-    "note": "Very fast, full marks on the short code test, and it needs only one card, so we use it for small, clear jobs. It fully finished none of the bigger coding jobs. Runs at the model's full 262,144-token context."
+    "note": "This command runs the model at its full context of 262,144 tokens, on one card."
    }
   },
   {
@@ -150,7 +150,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 118/147",
-   "role": "MoE general/coder",
+   "role": "general and coding",
    "probe2": [
     95,
     96
@@ -200,7 +200,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 118/147",
-   "role": "80B hybrid coder, TP2",
+   "role": "large coding model",
    "probe2": [
     95,
     96
@@ -218,7 +218,7 @@
      "NCCL_P2P_DISABLE=1"
     ],
     "cmd": "vllm serve cyankiwi/Qwen3-Coder-Next-AWQ-8bit --served-model-name coder-next --max-model-len 196608 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 2 --enable-auto-tool-choice --tool-call-parser qwen3_xml --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --disable-custom-all-reduce",
-    "note": "Do not add a reasoning parser: this model has no thinking mode, and with one set answers can come back with an empty content field. An earlier version of this page had that mistake. The second card is on a PCIe x4 link, so NCCL P2P and custom all-reduce are off."
+    "note": "Coder-Next has no thinking mode, so don't add a reasoning parser or answers can come back empty. NCCL P2P and custom all-reduce are turned off in this command because my second card is on a slower PCIe x4 link."
    }
   },
   {
@@ -254,7 +254,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 131/147",
-   "role": "biggest that fits, TP2",
+   "role": "large general model",
    "probe2": [
     89,
     96
@@ -271,7 +271,7 @@
      "VLLM_USE_V2_MODEL_RUNNER=0"
     ],
     "cmd": "vllm serve NVIDIA-Nemotron-3-Super-120B-A12B-AWQ-4bit --served-model-name nemotron-super --max-model-len 32768 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --tensor-parallel-size 2 --enable-expert-parallel --reasoning-parser nemotron_v3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --default-chat-template-kwargs '{\"enable_thinking\": false}' --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
-    "note": "Best tool-caller here, weakest coder. The path is our local AWQ 4-bit copy, so point it at your own."
+    "note": "The path in this command points at my own copy of the model, so change it to yours."
    }
   },
   {
@@ -307,7 +307,7 @@
     147
    ],
    "toolNote": "t=1.15 lane 95/147; vLLM 0.34.0",
-   "role": "hybrid Mamba-Transformer VL, vLLM 0.34.0",
+   "role": "reads images and video",
    "probe2": [
     96,
     96
@@ -324,7 +324,7 @@
      "NCCL_P2P_DISABLE=1"
     ],
     "cmd": "vllm serve nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4 --served-model-name nemotron-3.5-super-vl --max-model-len 32768 --kv-cache-dtype auto --gpu-memory-utilization 0.85 --tensor-parallel-size 2 --trust-remote-code --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder --enable-auto-tool-choice --mamba-ssm-cache-dtype float16 --limit-mm-per-prompt '{\"image\": 1, \"video\": 1}' --disable-custom-all-reduce --enforce-eager --default-chat-template-kwargs '{\"enable_thinking\": false}' --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16",
-    "note": "Vision and video model on vLLM 0.34.0. Needs --trust-remote-code, so read the repo's Python files first."
+    "note": "Read the Python files in the model's repo before you run this, because --trust-remote-code runs them. It runs on vLLM 0.34.0."
    }
   },
   {
@@ -348,7 +348,7 @@
    "probe": null,
    "tool": null,
    "toolNote": "Runs on the vllm/vllm-openai:qwen4 image with MTP speculative decoding. The other rows have no speculative decoding. Re-measured 2026-12-22.",
-   "role": "newest Qwen (3B-active MoE)",
+   "role": "default coding model",
    "probe2": [
     95,
     96
@@ -366,7 +366,7 @@
      "NCCL_P2P_DISABLE=1"
     ],
     "cmd": "vllm serve Qwen/Qwen4-35B-A3B-FP8 --served-model-name qwen4-35b --max-model-len 1048576 --kv-cache-dtype fp8 --gpu-memory-utilization 0.95 --tensor-parallel-size 2 --attention-config '{\"indexer_kv_dtype\": \"fp8\"}' --trust-remote-code --reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice --disable-custom-all-reduce --no-enable-extensible-kv-cache --kv-cache-memory-bytes 16g --enable-prefix-caching --max-num-batched-tokens 8192 --max-num-seqs 16 --limit-mm-per-prompt '{\"image\": 0, \"video\": 0}' --speculative-config '{\"method\": \"mtp\", \"num_speculative_tokens\": 2}'",
-    "note": "Our default coder. Text only, at the full 1M-token context; the KV pool holds 2,559,942 tokens. Three settings matter. Leave CUDA graphs on: with --enforce-eager it ran at about 15 tok/s. The speculative-config line uses the model's own MTP head and took decode from about 110 to 183 tok/s in our own tuning runs. On Windows with WSL2 it runs out of memory at load without --no-enable-extensible-kv-cache and --kv-cache-memory-bytes. We also tried --enable-expert-parallel (slower on two cards) and three speculative tokens (no gain). Chat needs --trust-remote-code on this engine, so read the repo's Python files first."
+    "note": "Don't add --enforce-eager, because it turns CUDA graphs off and the model ran at about 15 tok/s. Keep the --speculative-config line, which uses the model's own draft head to guess the next few tokens for the model to check. Without it, the model ran at about 110 tok/s in my tuning runs. On Windows with WSL2 it runs out of memory at load without --no-enable-extensible-kv-cache and --kv-cache-memory-bytes. The command is text only, with a 1M-token context. It also needs --trust-remote-code, so read the Python files in the model's repo first."
    }
   },
   {
@@ -390,14 +390,14 @@
    "probe": null,
    "tool": null,
    "toolNote": "Runs on llama.cpp, not vLLM. Measured 2026-12-23.",
-   "role": "125B MoE on llama.cpp",
+   "role": "hardest jobs, on llama.cpp",
    "launch": {
     "model": "unsloth/Qwen3.8-Flash-Next-GGUF",
     "served": "qwen3.8-flash-next",
     "engine": "llama.cpp b13649, CUDA 12.4 build, native Windows",
     "env": [],
     "cmd": "llama-server -m Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --alias qwen3.8-flash-next --port 8000 -ngl all -sm layer -ts 22,26 -fit off --lazy-mode on -c 163840 -np 1 -b 2048 -ub 1024 -fa on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --reasoning-budget 8192 --reasoning-budget-message 'I have used my thinking budget, so I must stop deliberating now. I will act on what I know: call the next tool I need, or give my answer.'",
-    "note": "The files are 111 GB from unsloth/Qwen3.8-Flash-Next-GGUF, yet it runs on 96 GB of VRAM with no expert layers in system RAM. About 29 GB of it is a lookup table that --lazy-mode reads from disk. -ts 22,26 gives the monitor's card fewer layers. The model goes up to 262,144 tokens of context; 163,840 is what fits while leaving that card some room. It serves one request at a time. The two --reasoning-budget settings matter most: without a limit it can spend a whole reply thinking and do nothing."
+    "note": "Don't remove the two --reasoning-budget settings, because they are the cap on its thinking. The files are 111GB, from unsloth/Qwen3.8-Flash-Next-GGUF. They run in 96GB because about 29GB is a lookup table that --lazy-mode reads from disk. The -ts 22,26 setting puts fewer of the model's layers on the card that drives the monitor. The model goes up to 262,144 tokens of context, and 163,840 is what fits here with room left for Windows."
    }
   }
  ],
